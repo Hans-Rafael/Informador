@@ -90,11 +90,12 @@ export default function MisSitiosScreen() {
             icon="map-marker-star-outline"
             title={t('sites.emptyTitle')}
             message={t('sites.emptyMessage')}
+            action={{ label: t('sites.add'), onPress: () => add('interes') }}
           />
         )}
       </ScrollView>
 
-      <FAB icon="map-marker-plus" label={t('sites.add')} style={styles.fab} onPress={() => add('interes')} />
+      {sites.length > 0 && <FAB icon="map-marker-plus" label={t('sites.add')} style={styles.fab} onPress={() => add('interes')} />}
     </View>
   );
 }
