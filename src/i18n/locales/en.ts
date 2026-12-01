@@ -128,6 +128,7 @@ const en: Translation = {
     pushNoDevice: "Notifications don't work on the emulator: try it on a phone.",
     pushError: "We couldn't enable notifications. Check your connection and try again.",
   },
+  reputation: { confiable: 'Trusted reporter', referente: 'Neighborhood leader' },
   card: {
     by: "by {{name}}",
     you: "you",

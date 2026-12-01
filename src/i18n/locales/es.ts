@@ -127,6 +127,7 @@ const es = {
     pushNoDevice: "Las notificaciones no funcionan en el emulador: pruébalo en un teléfono.",
     pushError: "No pudimos activar los avisos. Revisa tu conexión e intenta de nuevo.",
   },
+  reputation: { confiable: 'Informante confiable', referente: 'Referente del barrio' },
   card: {
     by: "por {{name}}",
     you: "ti",

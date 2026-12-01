@@ -1,6 +1,6 @@
 import { RADIUS_OPTIONS } from './categories';
 import { AVATAR_BUCKET, IMAGE_BUCKET, supabase } from './supabase';
-import type { Alert, CategoryId, Coords, ReportKind } from './types';
+import type { Alert, CategoryId, Coords, ReportKind, ReputationLevel } from './types';
 
 // Capa de acceso a Supabase. Solo se usa si hay claves (ver supabase.ts); el estado de la app
 // vive en store.tsx y llama a estas funciones.
@@ -49,7 +49,7 @@ export function ensureUser(): Promise<string | null> {
   return pendingUser;
 }
 
-function toAlert(row: FeedRow, userId: string, contributions: number): Alert {
+function toAlert(row: FeedRow, userId: string, contributions: number, level?: ReputationLevel): Alert {
   const mine = row.user_id === userId;
   return {
     id: row.id,
@@ -61,8 +61,7 @@ function toAlert(row: FeedRow, userId: string, contributions: number): Alert {
       : undefined,
     coords: { latitude: row.latitude, longitude: row.longitude },
     createdAt: Date.parse(row.created_at),
-    // Sin valoración del informante todavía: el servidor aún no la calcula, así que no se muestra.
-    author: { name: mine ? 'Vos' : row.author_name, contributions },
+    author: { name: mine ? 'Vos' : row.author_name, contributions, level: mine ? undefined : level },
     authorId: row.user_id,
     validations: row.validations ?? 0,
     reports: {
@@ -93,7 +92,19 @@ export async function fetchAlerts(center: Coords, userId: string): Promise<Alert
   const rows = data as FeedRow[];
   const perAuthor = new Map<string, number>();
   rows.forEach((r) => perAuthor.set(r.user_id, (perAuthor.get(r.user_id) ?? 0) + 1));
-  return rows.map((r) => toAlert(r, userId, perAuthor.get(r.user_id) ?? 1));
+  const levels = await fetchReputation(rows.map((r) => r.author_name));
+  return rows.map((r) => toAlert(r, userId, perAuthor.get(r.user_id) ?? 1, levels.get(r.author_name.trim().toLowerCase())));
+}
+
+/** Nivel de reputación por alias (vista author_reputation). Si falla, las alertas se muestran sin insignia. */
+async function fetchReputation(names: string[]): Promise<Map<string, ReputationLevel>> {
+  const keys = [...new Set(names.map((n) => n.trim().toLowerCase()).filter(Boolean))];
+  const out = new Map<string, ReputationLevel>();
+  if (keys.length === 0) return out;
+  const { data, error } = await client().from('author_reputation').select('alias_key, level').in('alias_key', keys);
+  if (error || !data) return out;
+  for (const r of data as { alias_key: string; level: ReputationLevel }[]) out.set(r.alias_key, r.level);
+  return out;
 }
 
 /** Lo que ya validaste y reportaste (las reglas RLS solo devuelven tus propias filas). */

@@ -126,7 +126,7 @@ export default function AlertaScreen() {
           <Card mode="outlined">
             <Card.Title
               title={alert.mine ? t('detailYou') : alert.author.name}
-              subtitle={t('detail.contributions', { count: alert.author.contributions })}
+              subtitle={t('detail.contributions', { count: alert.author.contributions }) + (alert.author.level && alert.author.level !== 'nuevo' ? ` · ${t(`reputation.${alert.author.level}`)}` : '')}
               left={(props) => <Avatar.Text {...props} label={(alert.mine ? t('detailYou') : alert.author.name).slice(0, 1)} />}
               right={
                 alert.author.rating === undefined

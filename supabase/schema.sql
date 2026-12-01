@@ -280,3 +280,46 @@ end;
 $$;
 revoke all on function public.delete_own_account() from public, anon;
 grant execute on function public.delete_own_account() to authenticated;
+
+-- ───────────── Reputación del informante ─────────────
+-- Por alias (único). Cuenta validaciones de cuentas registradas y distintas entre sí, nunca las del
+-- propio autor; cada alerta oculta por moderación resta 2. Solo cuentas registradas (tienen alias).
+-- Niveles: nuevo (<5), confiable (>=5), referente (>=20). La app no muestra 'nuevo'.
+create or replace view public.author_reputation as
+select
+  lower(trim(p.alias))                       as alias_key,
+  p.alias                                    as alias,
+  coalesce(v.validators, 0)::int             as validators,
+  coalesce(h.hidden, 0)::int                 as hidden,
+  greatest(coalesce(v.validators, 0) - 2 * coalesce(h.hidden, 0), 0)::int as score,
+  case
+    when greatest(coalesce(v.validators, 0) - 2 * coalesce(h.hidden, 0), 0) >= 20 then 'referente'
+    when greatest(coalesce(v.validators, 0) - 2 * coalesce(h.hidden, 0), 0) >= 5  then 'confiable'
+    else 'nuevo'
+  end                                        as level
+from public.profiles p
+join auth.users u on u.id = p.user_id and u.is_anonymous is false
+left join lateral (
+  select count(distinct va.user_id) as validators
+  from public.alerts a
+  join public.validations va on va.alert_id = a.id and va.user_id <> a.user_id
+  join auth.users vu on vu.id = va.user_id and vu.is_anonymous is false
+  where a.user_id = p.user_id
+) v on true
+left join lateral (
+  select count(*) as hidden
+  from public.alerts a
+  where a.user_id = p.user_id
+    and (
+      (select count(*) from public.reports r where r.alert_id = a.id and r.kind = 'ofensivo') >= 2
+      or (
+        (select count(*) from public.reports r where r.alert_id = a.id and r.kind in ('falsa','spam')) >= 3
+        and (select count(*) from public.reports r where r.alert_id = a.id and r.kind in ('falsa','spam'))
+          > (select count(*) from public.validations x where x.alert_id = a.id)
+      )
+    )
+) h on true
+where p.alias is not null;
+
+revoke all on public.author_reputation from anon, authenticated;
+grant select on public.author_reputation to authenticated;

@@ -128,6 +128,7 @@ const pt: Translation = {
     pushNoDevice: "As notificações não funcionam no emulador: teste em um celular.",
     pushError: "Não foi possível ativar os avisos. Verifique sua conexão e tente de novo.",
   },
+  reputation: { confiable: 'Informante confiável', referente: 'Referência do bairro' },
   card: {
     by: "por {{name}}",
     you: "você",

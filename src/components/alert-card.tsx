@@ -39,7 +39,7 @@ export function AlertCard({ alert }: { alert: AlertWithDistance }) {
         <View style={styles.meta}>
           <Icon source="map-marker-outline" size={14} color={theme.colors.onSurfaceVariant} />
           <Text variant="labelSmall" numberOfLines={2} style={[styles.metaText, { color: theme.colors.onSurfaceVariant }]}>
-            {timeAgo(alert.createdAt)} · {formatDistance(alert.distance)} · {t('card.by', { name: alert.mine ? t('card.you') : alert.author.name })}
+            {timeAgo(alert.createdAt)} · {formatDistance(alert.distance)} · {t('card.by', { name: alert.mine ? t('card.you') : alert.author.name })}{alert.author.level && alert.author.level !== 'nuevo' ? ` · ${t(`reputation.${alert.author.level}`)}` : ''}
           </Text>
         </View>
         <View style={styles.badges}>

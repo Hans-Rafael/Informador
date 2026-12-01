@@ -13,7 +13,7 @@ export type Alert = {
   coords: Coords;
   createdAt: number;
   /** rating solo existe en las alertas de ejemplo; con servidor todavía no se calcula. */
-  author: { name: string; rating?: number; contributions: number };
+  author: { name: string; rating?: number; contributions: number; level?: ReputationLevel };
   /** Id del autor en el servidor (para contar sus aportes). */
   authorId?: string;
   validations: number;
@@ -41,3 +41,6 @@ export type Filters = {
   onlyValidated: boolean;
   sortBy: SortBy;
 };
+
+/** Reputación del informante. 'nuevo' no se muestra. */
+export type ReputationLevel = 'nuevo' | 'confiable' | 'referente';
