@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { AppState } from 'react-native';
 
 import { useAuth } from './auth';
-import { HIDDEN_REPORTS_THRESHOLD, VALIDATED_THRESHOLD } from './categories';
+import { HIDDEN_OFFENSIVE_THRESHOLD, HIDDEN_REPORTS_THRESHOLD, noReports, retentionMs, VALIDATED_THRESHOLD } from './categories';
 import { DEFAULT_COORDS, distanceMeters } from './geo';
 import { getPushToken, type PushFailure } from './push';
 import {
@@ -23,7 +23,7 @@ import {
 } from './remote';
 import { seedAlerts } from './seed';
 import { remoteEnabled, supabase } from './supabase';
-import type { Alert, Coords, Filters, Site } from './types';
+import type { Alert, Coords, Filters, ReportKind, Site } from './types';
 
 const STORAGE_KEY = 'infobarrio:v1';
 
@@ -63,7 +63,7 @@ type Store = PersistedState & {
   /** Con servidor puede fallar (sin conexión): quien llama debe capturar el error. */
   publishAlert: (alert: NewAlert) => Promise<Alert>;
   validateAlert: (id: string) => void;
-  reportAlert: (id: string) => void;
+  reportAlert: (id: string, kind: ReportKind) => void;
   /** Tus alertas aunque estén lejos de la zona actual (se llena con loadMyAlerts). */
   myAlerts: Alert[];
   loadMyAlerts: () => Promise<void>;
@@ -185,7 +185,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const coords = onboarded ? await refreshLocation() : DEFAULT_COORDS;
       setState({
         // Con servidor se ignoran las alertas y votos guardados en el teléfono (eran de pruebas locales).
-        alerts: remoteEnabled ? [] : saved?.alerts ?? (onboarded ? seedAlerts(coords) : []),
+        // En modo local las alertas caducadas se borran al abrir la app (el servidor lo hace con pg_cron).
+        alerts: remoteEnabled ? [] : saved?.alerts?.filter((a) => !isExpired(a)) ?? (onboarded ? seedAlerts(coords) : []),
         sites: saved?.sites ?? [],
         filters: { ...DEFAULT_FILTERS, ...saved?.filters },
         validatedIds: remoteEnabled ? [] : saved?.validatedIds ?? [],
@@ -290,7 +291,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         createdAt: Date.now(),
         author: { name: 'Vos', rating: 5, contributions: state.alerts.filter((a) => a.mine).length + 1 },
         validations: 0,
-        reports: 0,
+        reports: noReports(),
         mine: true,
       };
       setState((s) => ({ ...s, alerts: [alert, ...s.alerts] }));
@@ -315,19 +316,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         );
       }
     },
-    reportAlert: (id) => {
+    reportAlert: (id, kind) => {
       if (state.reportedIds.includes(id)) return;
+      const bump = (delta: number) => (a: Alert) =>
+        a.id === id ? { ...a, reports: { ...a.reports, [kind]: a.reports[kind] + delta } } : a;
       setState((s) => ({
         ...s,
         reportedIds: [...s.reportedIds, id],
-        alerts: s.alerts.map((a) => (a.id === id ? { ...a, reports: a.reports + 1 } : a)),
+        alerts: s.alerts.map(bump(1)),
       }));
       if (remoteEnabled) {
-        reportRemote(id).catch(() =>
+        reportRemote(id, kind).catch(() =>
           setState((s) => ({
             ...s,
             reportedIds: s.reportedIds.filter((x) => x !== id),
-            alerts: s.alerts.map((a) => (a.id === id ? { ...a, reports: a.reports - 1 } : a)),
+            alerts: s.alerts.map(bump(-1)),
           })),
         );
       }
@@ -377,6 +380,23 @@ export function isValidated(alert: Alert) {
   return alert.validations >= VALIDATED_THRESHOLD;
 }
 
+// Pasó el tiempo de vida de su categoría. El servidor la borra una vez al día; aquí se deja de mostrar
+// al instante para que la caducidad no dependa de cuándo corre el cron.
+export function isExpired(alert: Alert) {
+  return Date.now() - alert.createdAt > retentionMs(alert.category);
+}
+
+// Moderación comunitaria. Igual que la vista alerts_feed del servidor: contenido ofensivo se oculta
+// con pocos reportes; falso y spam necesitan más reportes que validaciones; ubicación no oculta.
+export function isHidden(alert: Alert) {
+  const { falsa, ofensivo, spam } = alert.reports;
+  const doubtful = falsa + spam;
+  return (
+    ofensivo >= HIDDEN_OFFENSIVE_THRESHOLD ||
+    (doubtful >= HIDDEN_REPORTS_THRESHOLD && doubtful > alert.validations)
+  );
+}
+
 // Las alertas de ejemplo (seed.ts) llevan id "seed-N": se marcan para no confundirlas con noticias reales.
 export function isDemo(alert: Alert) {
   return alert.id.startsWith('seed-');
@@ -392,7 +412,7 @@ export function useAlertsNear(center: Coords, radius: number, applyFilters = fal
     const minDate =
       filters.date === 'hoy' ? Date.now() - dayMs : filters.date === 'semana' ? Date.now() - 7 * dayMs : 0;
     const list = alerts
-      .filter((a) => a.reports < HIDDEN_REPORTS_THRESHOLD)
+      .filter((a) => !isHidden(a) && !isExpired(a))
       .map((a) => ({ ...a, distance: distanceMeters(center, a.coords) }))
       .filter((a) => a.distance <= radius)
       .filter(

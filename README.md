@@ -35,7 +35,7 @@ Puedes probar InfoBarrio sin compilar nada instalando el APK de pruebas:
 | Selección de categoría | ✅ |
 | Filtros por categoría, fecha, cercanía, validadas y orden | ✅ |
 | Validación de noticias entre vecinos | ✅ |
-| Moderación y reporte de contenido (se oculta con 3 reportes) | ✅ |
+| Moderación y reporte de contenido, con reglas distintas por tipo de reporte | ✅ |
 | Mis sitios (casa, trabajo y lugares de interés) | ✅ |
 | Noticias locales de tu ciudad (Google Noticias y Bing Noticias) | ✅ |
 | Alertas compartidas entre usuarios (Supabase, en tiempo real) | ✅ |
@@ -88,6 +88,7 @@ src/
 supabase/
   schema.sql      Tablas, reglas de seguridad (RLS) e imágenes
   push.sql        Tokens y trigger de notificaciones por radio
+  retention.sql   Caducidad de alertas por categoría (pg_cron)
   README.md       Puesta en marcha de Supabase
 ```
 
@@ -184,9 +185,25 @@ El estudio UX (en `Diseño UX-Informador`) guía la interfaz:
 - **Color de alerta por categoría** (rojo para seguridad, naranja para tránsito…), como proponía el user journey.
 - **Nombre InfoBarrio**, elegido por los usuarios en la encuesta de naming.
 
+## Moderación
+
+Cada reporte lleva un tipo, y el tipo decide cuánto pesa:
+
+| Tipo de reporte | Se oculta cuando… |
+| --- | --- |
+| Contenido ofensivo | hay **2** reportes, aunque tenga validaciones |
+| Información falsa y spam | suman **3 o más** reportes **y** más reportes que validaciones |
+| Ubicación incorrecta | nunca: la noticia puede ser cierta, solo se cuenta |
+
+Así una noticia confirmada por varios vecinos no cae por unos pocos reportes, y un usuario no puede reportar más de 20 veces al día. La alerta se oculta, no se borra: queda para revisarla con la vista `alerts_reported` en el panel de Supabase, y la caducidad la elimina después.
+
+## Caducidad de las alertas
+
+Una noticia hiperlocal envejece rápido, así que en el servidor las alertas caducan por categoría (`supabase/retention.sql`): seguridad y tránsito **2 días**, promos **3**, cultura y eventos **7**, y el resto **3**. Al borrarse una alerta se borra también su foto. La app deja de mostrar las caducadas al instante y en modo local las borra al abrirse.
+
 ## Hoja de ruta
 
-- [ ] Elegir qué categorías avisan, y limpiar tokens caducados
+- [ ] Elegir qué categorías avisan
 - [ ] Valoración del informante calculada en el servidor
 - [ ] Registro de usuario y perfiles con métricas de contribución
 - [ ] Modo sin conexión: mosaicos del mapa en caché y alertas guardadas

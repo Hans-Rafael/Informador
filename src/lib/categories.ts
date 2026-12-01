@@ -1,6 +1,6 @@
 import i18n from '@/i18n';
 
-import type { CategoryId, SiteType } from './types';
+import type { CategoryId, ReportKind, SiteType } from './types';
 
 // `color` para pines y fondos; `onDark` es el tono claro para texto sobre fondos oscuros.
 type CategoryInfo = { id: CategoryId; icon: string; color: string; onDark: string };
@@ -36,8 +36,35 @@ export const SITE_TYPES: Record<SiteType, { icon: string }> = {
 
 export const RADIUS_OPTIONS = [500, 1000, 3000, 10000];
 
-export const REPORT_REASONS = ['fake', 'offensive', 'spam', 'location'] as const;
+// Tipos de reporte (los entiende el servidor). La clave de traducción es la de `reasons.*`.
+export const REPORT_KINDS: { kind: ReportKind; key: 'fake' | 'offensive' | 'spam' | 'location' }[] = [
+  { kind: 'falsa', key: 'fake' },
+  { kind: 'ofensivo', key: 'offensive' },
+  { kind: 'spam', key: 'spam' },
+  { kind: 'ubicacion', key: 'location' },
+];
 
 // Umbrales de moderación comunitaria.
 export const VALIDATED_THRESHOLD = 3;
+// Cuánto vive una alerta según su categoría. Mismos plazos que supabase/retention.sql.
+const DAY_MS = 24 * 60 * 60 * 1000;
+const RETENTION_DAYS: Record<CategoryId, number> = {
+  seguridad: 2,
+  transito: 2,
+  comercio: 3,
+  cultura: 7,
+  servicios: 3,
+};
+
+export function retentionMs(category: CategoryId): number {
+  return (RETENTION_DAYS[category] ?? 3) * DAY_MS;
+}
+
+export function noReports(): Record<ReportKind, number> {
+  return { falsa: 0, ofensivo: 0, spam: 0, ubicacion: 0 };
+}
+
+// Ofensivo: se oculta con pocos reportes. Falso + spam: hacen falta más reportes que validaciones.
+// Ubicación incorrecta no oculta. Mismas reglas que la vista alerts_feed (supabase/schema.sql).
+export const HIDDEN_OFFENSIVE_THRESHOLD = 2;
 export const HIDDEN_REPORTS_THRESHOLD = 3;

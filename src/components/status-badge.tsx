@@ -7,9 +7,10 @@ import type { Alert } from '@/lib/types';
 
 type Status = { icon: string; label: string; color: string };
 
-// Una alerta reportada (aún visible, se oculta con 3 reportes) pesa más que su estado de validación.
+// Una alerta reportada (aún visible; se oculta según el tipo de reporte) pesa más que su estado de validación.
 export function alertStatus(alert: Alert): Status {
-  if (alert.reports > 0) return { icon: 'eye', label: 'reported', color: '#C62828' };
+  const reported = Object.values(alert.reports).reduce((sum, n) => sum + n, 0);
+  if (reported > 0) return { icon: 'eye', label: 'reported', color: '#C62828' };
   if (isValidated(alert)) return { icon: 'check-decagram', label: 'validated', color: '#2E7D32' };
   return { icon: 'check-decagram-outline', label: 'unvalidated', color: '#B26A00' };
 }

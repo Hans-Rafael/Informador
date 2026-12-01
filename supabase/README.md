@@ -29,6 +29,29 @@ con un código de 6 dígitos, sin contraseña. Configuración en el panel:
 4. **Authentication → Emails → SMTP Settings**: configurar un SMTP propio. El correo incluido en
    Supabase solo envía a miembros del equipo del proyecto y tiene un límite muy bajo.
 
+## Moderación
+
+`schema.sql` ya incluye las reglas: ofensivo se oculta con 2 reportes; falso y spam, con 3 o más y más reportes que validaciones; ubicación incorrecta no oculta. Cada usuario puede hacer hasta 20 reportes cada 24 h.
+
+Para revisar a mano, en el **SQL Editor**: `select * from alerts_reported;` lista las alertas con algún reporte (ocultas o no), las más reportadas primero. Para borrar una falsa: `delete from alerts where id = '…';`.
+
+Publicar también está limitado en el servidor: la foto debe ser un archivo propio del bucket (no una URL externa) y cada usuario puede crear hasta 10 alertas por hora. Se ajusta en la política `alerts_insert_own` de `schema.sql`. Para ver quién publica más: `select user_id, count(*) from alerts group by 1 order by 2 desc;`. Para limpiar a un abusador, `delete from auth.users where id = '…';` borra también sus alertas, votos y reportes.
+
+Si ya tenías el esquema, vuelve a ejecutar `schema.sql` (es re-ejecutable): añade la columna `kind` a `reports` y actualiza la vista. Los reportes antiguos cuentan como "falsa".
+
+## Caducidad de alertas (opcional)
+
+Ejecuta `supabase/retention.sql` en el SQL Editor. Programa con `pg_cron` un borrado diario a medianoche de Buenos Aires (03:00 UTC, porque `pg_cron` trabaja en UTC) según la categoría:
+
+| Categoría | Se borra tras |
+| --- | --- |
+| Seguridad, tránsito | 2 días |
+| Promos y comercio | 3 días |
+| Cultura y eventos | 7 días |
+| Servicios y otras | 3 días |
+
+Los votos y reportes se borran con la alerta. La **foto** del bucket `alert-images` se borra con una Edge Function: ver "Borrado de fotos" más abajo.
+
 ---
 
 # Notificaciones push por radio
@@ -83,5 +106,20 @@ Hace falta un **teléfono real** (los emuladores no reciben push).
 ## Privacidad y límites
 
 - Se guarda una **zona aproximada (~100 m)**, nunca la posición exacta, y se puede desactivar en cualquier momento.
-- Los tokens caducados (apps desinstaladas) no se limpian solos todavía.
+- Los tokens de apps desinstaladas o sin abrir en **30 días** se borran solos cada día con `pg_cron` (ver `retention.sql`, trabajo `limpieza-push-tokens`). Quien vuelva a abrir la app se registra de nuevo.
 - Por ahora se avisa de todas las categorías; elegir cuáles queda para más adelante.
+
+---
+
+# Borrado de fotos (Edge Function)
+
+Supabase no deja borrar archivos con SQL, y `pg_net` no puede hablar con Storage con una clave `sb_secret_…`. Por eso, al borrarse una alerta, un trigger llama a una Edge Function que borra la foto con `supabase-js`. La clave de administrador no sale de Supabase: la función la recibe inyectada.
+
+1. **Secreto compartido.** Genera un valor aleatorio largo (`openssl rand -hex 32`, o cualquier generador de contraseñas de 40+ caracteres). Se usa dos veces, con el mismo valor.
+2. **Edge Functions → Deploy a new function → Via Editor.** Nombre `delete-alert-image`; pega `supabase/functions/delete-alert-image/index.ts` y despliega. En los ajustes de la función desactiva **Verify JWT** (la protege el secreto compartido).
+3. **Edge Functions → Secrets → Add new secret:** `CLEANUP_SECRET` con el valor del paso 1.
+4. **Vault** (SQL Editor): `select vault.create_secret('EL-VALOR', 'cleanup_secret');` (valor primero, nombre después). `project_url` ya debe existir.
+5. **SQL Editor:** pega `supabase/functions/delete-alert-image/trigger.sql`. Reemplaza el trigger anterior, que tiene el mismo nombre.
+6. **Prueba:** publica una alerta con foto, bórrala y comprueba en Storage que la foto desaparece. Si no, mira **Edge Functions → Logs** y los avisos `delete_alert_image:` en los logs de Postgres.
+
+Si antes guardaste la clave `service_role` o `sb_secret_…` en Vault para esto (`service_role_key`), ya no hace falta: bórrala.
