@@ -93,6 +93,15 @@ Para los builds de EAS, entrega también el `google-services.json` (el archivo l
 pnpm exec eas env:create --environment preview --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --visibility sensitive
 ```
 
+Para el build de **producción** (el que se sube a Play Store) hay que dar lo mismo al entorno `production`. Si falta `GOOGLE_SERVICES_JSON`, el build falla a propósito en vez de salir sin notificaciones:
+
+```bash
+pnpm exec eas env:create --environment production --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --visibility sensitive
+pnpm exec eas env:create --environment production --name EXPO_PUBLIC_SUPABASE_URL --value https://TU-PROYECTO.supabase.co --visibility plaintext
+pnpm exec eas env:create --environment production --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value tu-clave-publica --visibility plaintext
+pnpm exec eas build -p android --profile production   # genera el .aab para Play Store
+```
+
 Si algún indicador de `eas env:create` cambió, mira `pnpm exec eas env:create --help`.
 
 ## 4. Probar
@@ -107,6 +116,8 @@ Hace falta un **teléfono real** (los emuladores no reciben push).
 
 - Se guarda una **zona aproximada (~100 m)**, nunca la posición exacta, y se puede desactivar en cualquier momento.
 - Los tokens de apps desinstaladas o sin abrir en **30 días** se borran solos cada día con `pg_cron` (ver `retention.sql`, trabajo `limpieza-push-tokens`). Quien vuelva a abrir la app se registra de nuevo.
+- **Limpieza de tokens:** antes de cada aviso, `push.sql` borra los tokens activos que llevan 90 días sin renovarse (app desinstalada o sin abrir) y los desactivados hace más de 30 días. La app renueva su token cada vez que se abre, así que quien vuelva se registra solo. No hace falta pg_cron; para forzarla: `select purge_push_tokens();` en el SQL Editor. Si ya habías ejecutado `push.sql`, vuelve a ejecutarlo para activar la limpieza.
+- No se detectan los fallos de entrega que informa Expo (`DeviceNotRegistered`): los tokens muertos se limpian por antigüedad, no al primer fallo.
 - Por ahora se avisa de todas las categorías; elegir cuáles queda para más adelante.
 
 ---
