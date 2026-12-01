@@ -200,7 +200,7 @@ Así una noticia confirmada por varios vecinos no cae por unos pocos reportes, y
 
 ## Caducidad de las alertas
 
-Una noticia hiperlocal envejece rápido, así que en el servidor las alertas caducan por categoría. El script `supabase/retention.sql` está listo, pero hay que ejecutarlo en tu proyecto para activarlo: seguridad y tránsito **2 días**, promos **3**, cultura y eventos **7**, y el resto **3**. Al borrarse una alerta se borra también su foto. La app deja de mostrar las caducadas al instante y en modo local las borra al abrirse.
+Una noticia hiperlocal envejece rápido, así que en el servidor las alertas caducan por categoría. Un trabajo diario de `pg_cron` (`supabase/retention.sql`, ya activo en el proyecto) las borra a medianoche de Buenos Aires: seguridad y tránsito **2 días**, promos **3**, cultura y eventos **7**, y el resto **3**. Al borrarse una alerta, un trigger llama a una Edge Function (`supabase/functions/delete-alert-image`) que borra también su foto del almacenamiento. La app deja de mostrar las caducadas al instante y en modo local las borra al abrirse.
 
 ## Hoja de ruta
 
