@@ -71,7 +71,7 @@ export function TabBar({ tabs, activeIndex, highlight, bottomInset, onPress, onH
                   <Icon source="plus" size={12} color={theme.colors.onTertiary} />
                 </View>
               </View>
-              <Text variant="labelMedium" style={[styles.raisedLabel, { color: theme.colors.primary }]} numberOfLines={1}>
+              <Text variant="labelMedium" style={[styles.raisedLabel, { color: theme.colors.primary }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
                 {tab.label}
               </Text>
             </Pressable>
@@ -108,7 +108,12 @@ export function TabBar({ tabs, activeIndex, highlight, bottomInset, onPress, onH
             <Text
               variant="labelMedium"
               numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
               style={{
+                fontSize: 11,
+                lineHeight: 14,
+                textAlign: 'center',
                 color: focused ? theme.colors.onSurface : theme.colors.onSurfaceVariant,
                 fontWeight: focused ? '700' : '500',
               }}
@@ -161,5 +166,5 @@ const styles = StyleSheet.create({
   logoClip: { width: RAISED - 8, height: RAISED - 8, borderRadius: (RAISED - 8) / 2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   logo: { width: (RAISED - 8) * LOGO_SCALE, height: (RAISED - 8) * LOGO_SCALE },
   badge: { position: 'absolute', right: -7, bottom: -5, width: 20, height: 20, borderRadius: 10, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  raisedLabel: { fontWeight: '700', marginTop: 2 },
+  raisedLabel: { fontWeight: '700', marginTop: 2, fontSize: 11, lineHeight: 14, textAlign: 'center' },
 });
