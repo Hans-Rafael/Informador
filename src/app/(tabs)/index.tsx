@@ -5,17 +5,22 @@ import { Appbar, Badge, Banner, Button, IconButton, Menu, Text, useTheme } from 
 
 import { BottomSheet } from '@/components/bottom-sheet';
 import { AlertCard } from '@/components/alert-card';
+import { AccountButton } from '@/components/account-button';
 import { AlertMap } from '@/components/alert-map';
 import { EmptyState } from '@/components/empty-state';
+import { useAuth } from '@/lib/auth';
 import { RADIUS_OPTIONS } from '@/lib/categories';
 import { formatRadius } from '@/lib/geo';
 import { useAlertsNear, useStore } from '@/lib/store';
+import { remoteEnabled } from '@/lib/supabase';
 
 export default function HomeScreen() {
   const theme = useTheme();
   const router = useRouter();
   const { location, locationGranted, locating, filters, setFilters, refreshLocation } = useStore();
   const alerts = useAlertsNear(location, filters.radius);
+  const { isRegistered, profile } = useAuth();
+  const alias = isRegistered ? profile?.alias ?? '' : '';
   const [radiusMenu, setRadiusMenu] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [areaHeight, setAreaHeight] = useState(0);
@@ -26,8 +31,18 @@ export default function HomeScreen() {
     <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
       <Appbar.Header mode="small" elevated>
         <Appbar.Content
-          title="InfoBarrio"
-          titleStyle={{ color: theme.colors.primary, fontWeight: '700' }}
+          title={
+            <View>
+              <Text variant="titleLarge" style={{ color: theme.colors.primary, fontWeight: '700' }}>
+                InfoBarrio
+              </Text>
+              {alias !== '' && (
+                <Text variant="labelLarge" numberOfLines={1} style={{ color: theme.colors.tertiary }}>
+                  {alias}
+                </Text>
+              )}
+            </View>
+          }
         />
         <Menu
           visible={radiusMenu}
@@ -50,6 +65,7 @@ export default function HomeScreen() {
             />
           ))}
         </Menu>
+        {remoteEnabled && <AccountButton />}
       </Appbar.Header>
 
       <Banner

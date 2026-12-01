@@ -7,6 +7,7 @@ import { PaperProvider } from 'react-native-paper';
 
 import { PushBridge } from '@/components/push-bridge';
 import { Welcome } from '@/components/welcome';
+import { AuthProvider } from '@/lib/auth';
 import { configureNotifications } from '@/lib/push';
 import { StoreProvider, useStore } from '@/lib/store';
 import { navDark, navLight, paperDark, paperLight } from '@/lib/theme';
@@ -32,6 +33,8 @@ function RootStack() {
         <Stack.Screen name="alerta/[id]" />
         <Stack.Screen name="compartir" options={{ presentation: 'modal' }} />
         <Stack.Screen name="sitio-nuevo" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="cuenta" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="perfil" />
       </Stack>
     </>
   );
@@ -42,10 +45,12 @@ export default function RootLayout() {
   return (
     <PaperProvider theme={dark ? paperDark : paperLight}>
       <ThemeProvider value={dark ? navDark : navLight}>
-        <StoreProvider>
-          <StatusBar style={dark ? 'light' : 'dark'} />
-          <RootStack />
-        </StoreProvider>
+        <AuthProvider>
+          <StoreProvider>
+            <StatusBar style={dark ? 'light' : 'dark'} />
+            <RootStack />
+          </StoreProvider>
+        </AuthProvider>
       </ThemeProvider>
     </PaperProvider>
   );

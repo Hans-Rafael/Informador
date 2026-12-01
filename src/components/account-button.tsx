@@ -1,0 +1,39 @@
+import { useRouter } from 'expo-router';
+import { Pressable, StyleSheet } from 'react-native';
+import { Appbar, Avatar, useTheme } from 'react-native-paper';
+
+import { useAuth } from '@/lib/auth';
+import { avatarUrl } from '@/lib/remote';
+
+/** Acceso a la cuenta en la barra de Inicio: con sesión y foto, muestra la foto. */
+export function AccountButton() {
+  const theme = useTheme();
+  const router = useRouter();
+  const { isRegistered, profile } = useAuth();
+
+  if (!isRegistered) {
+    return (
+      <Appbar.Action icon="account-circle-outline" onPress={() => router.push('/cuenta')} accessibilityLabel="Mi cuenta" />
+    );
+  }
+
+  const open = () => router.push('/perfil');
+  if (!profile?.avatarPath) {
+    return <Appbar.Action icon="account-circle" color={theme.colors.primary} onPress={open} accessibilityLabel="Mi perfil" />;
+  }
+
+  return (
+    <Pressable
+      onPress={open}
+      style={styles.row}
+      accessibilityRole="button"
+      accessibilityLabel={`Mi perfil${profile.alias ? `, ${profile.alias}` : ''}`}
+    >
+      <Avatar.Image size={36} source={{ uri: avatarUrl(profile.avatarPath) }} />
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, minHeight: 48 },
+});

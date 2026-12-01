@@ -16,6 +16,19 @@
 
 La clave *anon* puede ir dentro de la app: la protección real son las reglas RLS de `schema.sql`.
 
+## Cuentas con email (opcional)
+
+Un usuario anónimo puede convertir su sesión en una cuenta permanente sin cambiar de id. Se verifica
+con un código de 6 dígitos, sin contraseña. Configuración en el panel:
+
+1. **Authentication → Sign In / Providers**: activar **Allow manual linking** y dejar el proveedor
+   **Email** activado con **Confirm email**.
+2. En el proveedor Email, **Email OTP Length**: la app acepta de 6 a 10 dígitos.
+3. **Authentication → Emails → Templates**: en **Change Email Address** y **Magic Link** mostrar el
+   código con `{{ .Token }}`, por ejemplo `<p>Tu código de InfoBarrio: {{ .Token }}</p>`.
+4. **Authentication → Emails → SMTP Settings**: configurar un SMTP propio. El correo incluido en
+   Supabase solo envía a miembros del equipo del proyecto y tiene un límite muy bajo.
+
 ---
 
 # Notificaciones push por radio

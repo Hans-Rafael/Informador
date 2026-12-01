@@ -30,8 +30,9 @@ export default function AlertaScreen() {
   const theme = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { alerts, location, validatedIds, reportedIds, validateAlert, reportAlert } = useStore();
-  const alert = alerts.find((a) => a.id === id);
+  const { alerts, myAlerts, location, validatedIds, reportedIds, validateAlert, reportAlert } = useStore();
+  // Las tuyas pueden estar fuera de la zona cargada (se abren desde el perfil).
+  const alert = alerts.find((a) => a.id === id) ?? myAlerts.find((a) => a.id === id);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
