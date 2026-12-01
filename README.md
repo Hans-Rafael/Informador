@@ -42,7 +42,7 @@ Puedes probar InfoBarrio sin compilar nada instalando el APK de pruebas:
 | Pantalla de bienvenida y aviso de sin conexión en el mapa | ✅ |
 | Notificaciones push por radio | ✅ (requiere Firebase, ver `supabase/README.md`) |
 | Valoración (reputación) del informante | ⏳ pendiente en el servidor |
-| Registro de usuario y perfiles | ⏳ deseable |
+| Cuenta con email (código, sin contraseña), perfil con alias y foto, y eliminar la cuenta | ✅ |
 
 Sin configurar nada, la app funciona en **modo local**: los datos se guardan solo en el teléfono y hay alertas de ejemplo. Con las claves de Supabase puestas pasa sola a **modo servidor**.
 
@@ -58,6 +58,8 @@ Siguen el mapa del sitio del estudio UX.
 | Mis sitios | `src/app/(tabs)/mis-sitios.tsx` | Casa, trabajo y sitios de interés con sus alertas cercanas |
 | Noticias | `src/app/(tabs)/noticias.tsx` | Titulares locales de tu ciudad, tomados de Google Noticias y Bing Noticias; se abren en el sitio del medio |
 | Detalle | `src/app/alerta/[id].tsx` | Validar, reportar, compartir y ver al informante |
+| Mi cuenta | `src/app/cuenta.tsx` | Crear la cuenta o ingresar con un código que llega por email |
+| Perfil | `src/app/perfil.tsx` | Alias, foto, tus alertas y sitios, cerrar sesión, eliminar la cuenta e invitar un café |
 | Bienvenida | `src/components/welcome.tsx` | Primer uso: explica la app y pide la ubicación |
 
 ## Tecnologías
@@ -66,7 +68,7 @@ Siguen el mapa del sitio del estudio UX.
 - TypeScript
 - [React Native Paper](https://callstack.github.io/react-native-paper/) (Material Design 3)
 - Mapa: [Leaflet](https://leafletjs.com/) + OpenStreetMap dentro de un `WebView`: gratis y sin API key
-- [Supabase](https://supabase.com/): base de datos Postgres, sesión anónima, almacenamiento de fotos y tiempo real
+- [Supabase](https://supabase.com/): base de datos Postgres, sesión anónima que se convierte en cuenta con email, almacenamiento de fotos y tiempo real
 - pnpm como gestor de paquetes
 
 ## Estructura
