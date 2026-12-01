@@ -72,7 +72,7 @@ export default function AlertasScreen() {
       <CategoryChips selected={filters.categories} onToggle={toggleCategory} />
 
       <View style={styles.summaryRow}>
-        <Text variant="labelLarge" style={[styles.summaryText, { color: theme.colors.onSurfaceVariant }]}>
+        <Text variant="labelLarge" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[styles.summaryText, { color: theme.colors.onSurfaceVariant }]}>
           {t('alerts.summary', { count: alerts.length, radius: formatRadius(filters.radius) })}
           {filters.sortBy === 'cercania' ? t('alerts.byProximity') : t('alerts.byRecent')}
         </Text>
