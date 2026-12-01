@@ -213,7 +213,3 @@ Una noticia hiperlocal envejece rápido, así que en el servidor las alertas cad
 ## Autor
 
 **Hans García** · [LinkedIn](https://linkedin.com/in/hans-garcia-developer) · [GitHub](https://github.com/Hans-Rafael)
-
-## Licencia
-
-[MIT](LICENSE)
