@@ -1,5 +1,5 @@
 -- Borra la foto de una alerta cuando la alerta se elimina (a mano o por la caducidad de retention.sql).
--- El trigger llama a la Edge Function "delete-alert-image" con pg_net y un secreto compartido.
+-- El trigger llama a la Edge Function (desplegada como "swift-service"; el código es index.ts de esta carpeta) con pg_net y un secreto compartido.
 -- Pasos de puesta en marcha: supabase/README.md → "Borrado de fotos".
 -- Requisitos en Vault: project_url y cleanup_secret.
 
@@ -23,7 +23,7 @@ begin
   end if;
 
   perform net.http_post(
-    url     := base_url || '/functions/v1/delete-alert-image',
+    url     := base_url || '/functions/v1/swift-service',  -- nombre con el que está desplegada la función
     body    := jsonb_build_object('image_path', old.image_path),
     headers := jsonb_build_object('Content-Type', 'application/json', 'x-cleanup-secret', cleanup_secret)
   );

@@ -127,7 +127,7 @@ Hace falta un **teléfono real** (los emuladores no reciben push).
 Supabase no deja borrar archivos con SQL, y `pg_net` no puede hablar con Storage con una clave `sb_secret_…`. Por eso, al borrarse una alerta, un trigger llama a una Edge Function que borra la foto con `supabase-js`. La clave de administrador no sale de Supabase: la función la recibe inyectada.
 
 1. **Secreto compartido.** Genera un valor aleatorio largo (`openssl rand -hex 32`, o cualquier generador de contraseñas de 40+ caracteres). Se usa dos veces, con el mismo valor.
-2. **Edge Functions → Deploy a new function → Via Editor.** Nombre `delete-alert-image`; pega `supabase/functions/delete-alert-image/index.ts` y despliega. En los ajustes de la función desactiva **Verify JWT** (la protege el secreto compartido).
+2. **Edge Functions → Deploy a new function → Via Editor.** Nombre `delete-alert-image` (en el proyecto real quedó desplegada como `swift-service`, y `trigger.sql` llama a ese nombre: usa el mismo en ambos lados); pega `supabase/functions/delete-alert-image/index.ts` y despliega. En los ajustes de la función desactiva **Verify JWT** (la protege el secreto compartido).
 3. **Edge Functions → Secrets → Add new secret:** `CLEANUP_SECRET` con el valor del paso 1.
 4. **Vault** (SQL Editor): `select vault.create_secret('EL-VALOR', 'cleanup_secret');` (valor primero, nombre después). `project_url` ya debe existir.
 5. **SQL Editor:** pega `supabase/functions/delete-alert-image/trigger.sql`. Reemplaza el trigger anterior, que tiene el mismo nombre.
