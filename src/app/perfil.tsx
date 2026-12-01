@@ -74,8 +74,9 @@ export default function PerfilScreen() {
     setBusy(kind);
     try {
       await action();
-    } catch {
-      setMessage(failure);
+    } catch (e) {
+      // 23505 = violación de unicidad: el alias ya lo usa otra persona.
+      setMessage(kind === 'alias' && (e as { code?: string })?.code === '23505' ? t('profile.aliasTaken') : failure);
     } finally {
       setBusy(null);
     }

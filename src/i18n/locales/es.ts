@@ -48,6 +48,7 @@ const es = {
     myAlerts: 'Mis alertas ({{count}})', noAlerts: 'Todavía no publicaste alertas.',
     mySites: 'Mis sitios ({{count}})', manageSites: 'Administrar sitios', sitesLocal: 'Se guardan solo en este teléfono.',
     invite: 'Invítame un café (opcional)', signOut: 'Cerrar sesión', deleteAccount: 'Eliminar cuenta',
+    aliasTaken: 'Ese alias ya está en uso. Elige otro.',
     errAlias: 'No pudimos guardar el alias. Revisa tu conexión.', aliasSaved: 'Alias guardado. Se usa en las alertas que publiques desde ahora.',
     errAvatar: 'No pudimos cambiar la foto. Revisa tu conexión.', photoPermission: 'Necesitamos permiso para acceder a tus fotos.',
     errSignOut: 'No pudimos cerrar la sesión. Revisa tu conexión.', errDelete: 'No pudimos eliminar la cuenta. Revisa tu conexión e intenta de nuevo.',

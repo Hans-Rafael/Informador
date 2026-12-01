@@ -49,6 +49,7 @@ const en: Translation = {
     myAlerts: 'My alerts ({{count}})', noAlerts: "You haven't posted any alerts yet.",
     mySites: 'My places ({{count}})', manageSites: 'Manage places', sitesLocal: 'They are saved only on this phone.',
     invite: 'Buy me a coffee (optional)', signOut: 'Sign out', deleteAccount: 'Delete account',
+    aliasTaken: 'That alias is already taken. Pick another one.',
     errAlias: "We couldn't save the alias. Check your connection.", aliasSaved: 'Alias saved. It is used in the alerts you post from now on.',
     errAvatar: "We couldn't change the photo. Check your connection.", photoPermission: 'We need permission to access your photos.',
     errSignOut: "We couldn't sign you out. Check your connection.", errDelete: "We couldn't delete the account. Check your connection and try again.",

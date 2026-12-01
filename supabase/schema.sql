@@ -207,6 +207,9 @@ create table if not exists public.profiles (
   updated_at  timestamptz not null default now()
 );
 
+-- Un alias identifica a un vecino: no puede repetirse (sin distinguir mayúsculas ni espacios).
+create unique index if not exists profiles_alias_unique on public.profiles (lower(trim(alias))) where alias is not null;
+
 alter table public.profiles enable row level security;
 revoke all on public.profiles from anon, authenticated;
 grant select, insert, update on public.profiles to authenticated;
