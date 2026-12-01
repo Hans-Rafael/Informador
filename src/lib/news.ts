@@ -65,7 +65,7 @@ function parseRss(xml: string, fallbackSource: string): NewsItem[] {
 
 /** Parámetro de idioma de Google Noticias según el idioma de la app. */
 function googleLang(lang: string): string {
-  return lang === 'en' ? 'en-US' : lang === 'pt' ? 'pt-BR' : 'es-419';
+  return lang === 'en' ? 'en-US' : lang === 'pt' ? 'pt-BR' : lang === 'hi' ? 'hi' : 'es-419';
 }
 
 async function fetchFeed(url: string, source: string): Promise<NewsItem[]> {

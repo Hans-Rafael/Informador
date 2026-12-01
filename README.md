@@ -14,7 +14,7 @@ El proyecto nace de un estudio de UX completo (investigación, benchmarking, pro
 
 Puedes probar InfoBarrio sin compilar nada instalando el APK de pruebas:
 
-**[⬇️ Descargar InfoBarrio.apk](https://github.com/Hans-Rafael/Informador/releases/latest)** (Android 7.0 o superior, unos 103 MB; incluye español, inglés y portugués)
+**[⬇️ Descargar InfoBarrio.apk](https://github.com/Hans-Rafael/Informador/releases/latest)** (Android 7.0 o superior, unos 103 MB; incluye español, inglés y portugués; el hindi llega en la próxima versión)
 
 1. Abre el enlace desde tu teléfono y descarga `InfoBarrio.apk` desde la sección *Assets*.
 2. Abre el archivo descargado. Si Android lo solicita, permite la instalación desde ese origen (navegador o gestor de archivos).
@@ -43,6 +43,7 @@ Puedes probar InfoBarrio sin compilar nada instalando el APK de pruebas:
 | Notificaciones push por radio | ✅ (requiere Firebase, ver `supabase/README.md`) |
 | Reputación del informante por alias único (nivel «confiable» y «referente» según validaciones de cuentas registradas) | ✅ |
 | Cuenta con email (código, sin contraseña), perfil con alias y foto, y eliminar la cuenta | ✅ |
+| Idiomas: español, inglés, portugués y hindi (el hindi es un borrador pendiente de revisión nativa) | ✅ |
 
 Sin configurar nada, la app funciona en **modo local**: los datos se guardan solo en el teléfono y hay alertas de ejemplo. Con las claves de Supabase puestas pasa sola a **modo servidor**.
 

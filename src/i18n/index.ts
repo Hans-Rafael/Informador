@@ -5,12 +5,14 @@ import { initReactI18next } from 'react-i18next';
 
 import en from './locales/en';
 import es from './locales/es';
+import hi from './locales/hi';
 import pt from './locales/pt';
 
 export const LANGUAGES = [
   { code: 'es', label: 'Español' },
   { code: 'en', label: 'English' },
   { code: 'pt', label: 'Português' },
+  { code: 'hi', label: 'हिन्दी' },
 ] as const;
 export type LanguageCode = (typeof LANGUAGES)[number]['code'];
 
@@ -23,7 +25,7 @@ function deviceLanguage(): LanguageCode {
 }
 
 i18n.use(initReactI18next).init({
-  resources: { es: { translation: es }, en: { translation: en }, pt: { translation: pt } },
+  resources: { es: { translation: es }, en: { translation: en }, pt: { translation: pt }, hi: { translation: hi } },
   lng: deviceLanguage(),
   fallbackLng: 'es',
   interpolation: { escapeValue: false },
