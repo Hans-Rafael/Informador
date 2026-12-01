@@ -1,5 +1,5 @@
 import { RADIUS_OPTIONS } from './categories';
-import { IMAGE_BUCKET, supabase } from './supabase';
+import { AVATAR_BUCKET, IMAGE_BUCKET, supabase } from './supabase';
 import type { Alert, CategoryId, Coords } from './types';
 
 // Capa de acceso a Supabase. Solo se usa si hay claves (ver supabase.ts); el estado de la app
@@ -27,13 +27,23 @@ function client() {
   return supabase;
 }
 
-/** Sesión anónima: un usuario por dispositivo, sin registro. Devuelve su id. */
-export async function ensureUser(): Promise<string | null> {
-  const sb = client();
-  const { data } = await sb.auth.getSession();
-  if (data.session) return data.session.user.id;
-  const { data: anon, error } = await sb.auth.signInAnonymously();
-  return error || !anon.user ? null : anon.user.id;
+let pendingUser: Promise<string | null> | null = null;
+
+/** Usuario de la sesión actual; si no hay ninguna, crea una anónima (sin registro). Devuelve su id. */
+export function ensureUser(): Promise<string | null> {
+  // Las llamadas simultáneas comparten el resultado: así no se crean dos usuarios anónimos.
+  pendingUser ??= (async () => {
+    const sb = client();
+    const { data, error: sessionError } = await sb.auth.getSession();
+    if (data.session) return data.session.user.id;
+    // Si hay una sesión guardada que no se pudo renovar, no se reemplaza por una anónima.
+    if (sessionError) return null;
+    const { data: anon, error } = await sb.auth.signInAnonymously();
+    return error || !anon.user ? null : anon.user.id;
+  })().finally(() => {
+    pendingUser = null;
+  });
+  return pendingUser;
 }
 
 function toAlert(row: FeedRow, userId: string, contributions: number): Alert {
@@ -93,12 +103,12 @@ export async function fetchMyVotes(): Promise<{ validatedIds: string[]; reported
   };
 }
 
-async function uploadImage(uri: string, userId: string): Promise<string> {
+async function uploadImage(uri: string, userId: string, bucket = IMAGE_BUCKET): Promise<string> {
   const png = uri.toLowerCase().endsWith('.png');
   const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${png ? 'png' : 'jpg'}`;
   const body = await (await fetch(uri)).arrayBuffer();
   const { error } = await client()
-    .storage.from(IMAGE_BUCKET)
+    .storage.from(bucket)
     .upload(path, body, { contentType: png ? 'image/png' : 'image/jpeg' });
   if (error) throw error;
   return path;
@@ -135,6 +145,78 @@ export async function reportRemote(alertId: string) {
   if (error && error.code !== DUPLICATE) throw error;
 }
 
+// ───────────── Perfil y cuenta ─────────────
+
+export type Profile = { alias: string; avatarPath: string | null };
+
+export async function fetchProfile(userId: string): Promise<Profile> {
+  const { data, error } = await client()
+    .from('profiles')
+    .select('alias, avatar_path')
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (error) throw error;
+  return { alias: data?.alias ?? '', avatarPath: data?.avatar_path ?? null };
+}
+
+async function upsertProfile(userId: string, fields: { alias?: string | null; avatar_path?: string }) {
+  const { error } = await client()
+    .from('profiles')
+    .upsert({ user_id: userId, ...fields, updated_at: new Date().toISOString() });
+  if (error) throw error;
+}
+
+export const saveAlias = (userId: string, alias: string) =>
+  upsertProfile(userId, { alias: alias.trim() || null });
+
+export const avatarUrl = (path: string) => client().storage.from(AVATAR_BUCKET).getPublicUrl(path).data.publicUrl;
+
+/** Sube el avatar nuevo y borra el anterior. Devuelve la ruta del nuevo. */
+export async function saveAvatar(userId: string, uri: string, previous: string | null): Promise<string> {
+  const path = await uploadImage(uri, userId, AVATAR_BUCKET);
+  await upsertProfile(userId, { avatar_path: path });
+  // Si no se puede borrar el anterior, no es un error para el usuario: se borra al eliminar la cuenta.
+  if (previous) await client().storage.from(AVATAR_BUCKET).remove([previous]);
+  return path;
+}
+
+/** Todas tus alertas, estén donde estén (las ocultas por reportes no figuran en la vista). */
+export async function fetchMyAlerts(userId: string): Promise<Alert[]> {
+  const { data, error } = await client()
+    .from('alerts_feed')
+    .select('*')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(100);
+  if (error) throw error;
+  const rows = data as FeedRow[];
+  return rows.map((r) => toAlert(r, userId, rows.length));
+}
+
+async function emptyFolder(bucket: string, folder: string) {
+  const files = client().storage.from(bucket);
+  let previous = '';
+  for (;;) {
+    const { data, error } = await files.list(folder, { limit: 100 });
+    if (error) throw error;
+    if (data.length === 0) return;
+    const paths = data.map((f) => `${folder}/${f.name}`);
+    // Sin permiso, Storage no devuelve error: simplemente no borra. Se corta para no repetir sin fin.
+    if (paths.join() === previous) throw new Error('No se pudieron borrar los archivos');
+    previous = paths.join();
+    const removed = await files.remove(paths);
+    if (removed.error) throw removed.error;
+  }
+}
+
+/** Borra tus fotos y después tu usuario; el servidor elimina en cascada el resto de tus datos. */
+export async function deleteAccountRemote(userId: string) {
+  await emptyFolder(IMAGE_BUCKET, userId);
+  await emptyFolder(AVATAR_BUCKET, userId);
+  const { error } = await client().rpc('delete_own_account');
+  if (error) throw error;
+}
+
 // ───────────── Notificaciones push ─────────────
 
 // ~100 m de precisión: el servidor solo necesita saber la zona, no tu posición exacta.
@@ -156,10 +238,15 @@ export async function savePushRegistration(input: { token: string; center: Coord
   if (error) throw error;
 }
 
-/** Deja de recibir avisos sin borrar el token (reactivarlo es solo volver a guardar). */
-export async function disablePushRegistration() {
+async function setPushRegistrationEnabled(enabled: boolean) {
   const userId = (await client().auth.getSession()).data.session?.user.id;
   if (!userId) return;
-  const { error } = await client().from('push_tokens').update({ enabled: false }).eq('user_id', userId);
+  const { error } = await client().from('push_tokens').update({ enabled }).eq('user_id', userId);
   if (error) throw error;
 }
+
+/** Deja de recibir avisos sin borrar el token (reactivarlo es solo volver a guardar). */
+export const disablePushRegistration = () => setPushRegistrationEnabled(false);
+
+/** Deshace disablePushRegistration (p. ej. si falla el cambio de cuenta). */
+export const restorePushRegistration = () => setPushRegistrationEnabled(true);

@@ -3,16 +3,20 @@ import * as Location from 'expo-location';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
+import { useAuth } from './auth';
 import { HIDDEN_REPORTS_THRESHOLD, VALIDATED_THRESHOLD } from './categories';
 import { DEFAULT_COORDS, distanceMeters } from './geo';
 import { getPushToken, type PushFailure } from './push';
 import {
+  deleteAccountRemote,
   disablePushRegistration,
   ensureUser,
   fetchAlerts,
+  fetchMyAlerts,
   fetchMyVotes,
   publishRemote,
   reportRemote,
+  restorePushRegistration,
   savePushRegistration,
   validateRemote,
   type NewAlert,
@@ -60,6 +64,13 @@ type Store = PersistedState & {
   publishAlert: (alert: NewAlert) => Promise<Alert>;
   validateAlert: (id: string) => void;
   reportAlert: (id: string) => void;
+  /** Tus alertas aunque estén lejos de la zona actual (se llena con loadMyAlerts). */
+  myAlerts: Alert[];
+  loadMyAlerts: () => Promise<void>;
+  /** Cierra la sesión y borra de este teléfono los datos de la cuenta. Lanza error si no pudo. */
+  signOut: () => Promise<void>;
+  /** Elimina la cuenta y todo lo publicado. Lanza error si no pudo. */
+  deleteAccount: () => Promise<void>;
   addSite: (site: Omit<Site, 'id'>) => void;
   removeSite: (id: string) => void;
   setFilters: (filters: Partial<Filters>) => void;
@@ -84,7 +95,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [location, setLocation] = useState<Coords>(DEFAULT_COORDS);
   const [locationGranted, setLocationGranted] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [myAlerts, setMyAlerts] = useState<Alert[]>([]);
+  const authUserId = useAuth().user?.id;
   const userIdRef = useRef<string | null>(null);
+  // Se actualiza al instante si se cambia de cuenta.
+  if (authUserId) userIdRef.current = authUserId;
   const locationRef = useRef(location);
   locationRef.current = location;
 
@@ -96,6 +111,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (!uid) return;
       userIdRef.current = uid;
       const [alerts, votes] = await Promise.all([fetchAlerts(center, uid), fetchMyVotes()]);
+      // Si mientras tanto se cambió de cuenta, esta respuesta ya no sirve.
+      if (userIdRef.current !== uid) return;
       setState((s) => ({ ...s, alerts, ...votes }));
     } catch {
       // sin conexión o servidor caído: se reintenta en el próximo ciclo
@@ -112,6 +129,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     pushTokenRef.current = result.token;
     setState((s) => ({ ...s, pushEnabled: true }));
     return null;
+  }
+
+  async function endSession() {
+    if (!supabase) return;
+    const { error } = await supabase.auth.signOut({ scope: 'local' });
+    if (error) throw error;
+  }
+
+  /** Tras salir de una cuenta: nada suyo queda en el teléfono y se empieza una sesión anónima. */
+  async function forgetUser() {
+    userIdRef.current = null;
+    pushTokenRef.current = null;
+    setMyAlerts([]);
+    setState((s) => ({
+      ...s,
+      sites: [],
+      validatedIds: [],
+      reportedIds: [],
+      alerts: s.alerts.map((a) => ({ ...a, mine: false })),
+    }));
+    await syncRemote(locationRef.current);
   }
 
   async function refreshLocation(): Promise<Coords> {
@@ -163,12 +201,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (ready) AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch(() => {});
   }, [ready, state]);
 
-  // Sincroniza al abrir y cuando te mueves unos ~100 m.
+  // Sincroniza al abrir, al cambiar de cuenta y cuando te mueves unos ~100 m.
   const locationKey = `${location.latitude.toFixed(3)},${location.longitude.toFixed(3)}`;
   useEffect(() => {
     if (ready && state.onboarded) syncRemote(location);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, state.onboarded, locationKey]);
+  }, [ready, state.onboarded, locationKey, authUserId]);
 
   // Mantiene el servidor al día con tu zona y radio para saber a quién avisar de cada alerta nueva.
   useEffect(() => {
@@ -191,7 +229,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, state.onboarded, state.pushEnabled, state.filters.radius, locationKey]);
+  }, [ready, state.onboarded, state.pushEnabled, state.filters.radius, locationKey, authUserId]);
 
   // Alertas nuevas de otros vecinos: en vivo, al volver a la app y cada minuto como respaldo.
   useEffect(() => {
@@ -293,6 +331,32 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           })),
         );
       }
+    },
+    myAlerts,
+    loadMyAlerts: async () => {
+      const uid = userIdRef.current;
+      if (!remoteEnabled || !uid) return;
+      const list = await fetchMyAlerts(uid);
+      if (userIdRef.current === uid) setMyAlerts(list);
+    },
+    signOut: async () => {
+      // Primero los avisos, mientras la sesión sigue activa.
+      await disablePushRegistration();
+      try {
+        await endSession();
+      } catch (error) {
+        if (state.pushEnabled) await restorePushRegistration().catch(() => {});
+        throw error;
+      }
+      await forgetUser();
+    },
+    deleteAccount: async () => {
+      const uid = userIdRef.current;
+      if (!uid) throw new Error('Sin sesión');
+      await deleteAccountRemote(uid);
+      // La cuenta ya no existe: aunque falle el cierre en el servidor, se limpia el teléfono.
+      await endSession().catch(() => {});
+      await forgetUser();
     },
     addSite: (site) => setState((s) => ({ ...s, sites: [...s.sites, { ...site, id: newId() }] })),
     removeSite: (id) => setState((s) => ({ ...s, sites: s.sites.filter((x) => x.id !== id) })),

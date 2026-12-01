@@ -7,15 +7,18 @@ import { BottomSheet } from '@/components/bottom-sheet';
 import { AlertCard } from '@/components/alert-card';
 import { AlertMap } from '@/components/alert-map';
 import { EmptyState } from '@/components/empty-state';
+import { useAuth } from '@/lib/auth';
 import { RADIUS_OPTIONS } from '@/lib/categories';
 import { formatRadius } from '@/lib/geo';
 import { useAlertsNear, useStore } from '@/lib/store';
+import { remoteEnabled } from '@/lib/supabase';
 
 export default function HomeScreen() {
   const theme = useTheme();
   const router = useRouter();
   const { location, locationGranted, locating, filters, setFilters, refreshLocation } = useStore();
   const alerts = useAlertsNear(location, filters.radius);
+  const { isRegistered } = useAuth();
   const [radiusMenu, setRadiusMenu] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [areaHeight, setAreaHeight] = useState(0);
@@ -50,6 +53,14 @@ export default function HomeScreen() {
             />
           ))}
         </Menu>
+        {remoteEnabled && (
+          <Appbar.Action
+            icon={isRegistered ? 'account-circle' : 'account-circle-outline'}
+            color={isRegistered ? theme.colors.primary : undefined}
+            onPress={() => router.push(isRegistered ? '/perfil' : '/cuenta')}
+            accessibilityLabel="Mi cuenta"
+          />
+        )}
       </Appbar.Header>
 
       <Banner

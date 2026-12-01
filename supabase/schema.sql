@@ -120,3 +120,82 @@ begin
   alter publication supabase_realtime add table public.alerts;
 exception when duplicate_object then null;
 end $$;
+
+-- ───────────── Perfil ─────────────
+create table if not exists public.profiles (
+  user_id     uuid primary key default auth.uid() references auth.users (id) on delete cascade,
+  alias       text check (char_length(trim(alias)) between 1 and 40),
+  avatar_path text check (avatar_path like user_id::text || '/%'),
+  updated_at  timestamptz not null default now()
+);
+
+alter table public.profiles enable row level security;
+revoke all on public.profiles from anon, authenticated;
+grant select, insert, update on public.profiles to authenticated;
+
+drop policy if exists "profiles_select_own" on public.profiles;
+create policy "profiles_select_own" on public.profiles for select to authenticated
+  using (user_id = auth.uid());
+
+drop policy if exists "profiles_insert_own" on public.profiles;
+create policy "profiles_insert_own" on public.profiles for insert to authenticated
+  with check (user_id = auth.uid());
+
+drop policy if exists "profiles_update_own" on public.profiles;
+create policy "profiles_update_own" on public.profiles for update to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Solo cuentas registradas.
+drop policy if exists "profiles_registered_only" on public.profiles;
+create policy "profiles_registered_only" on public.profiles as restrictive for all to authenticated
+  using (((select auth.jwt()) ->> 'is_anonymous')::boolean is false)
+  with check (((select auth.jwt()) ->> 'is_anonymous')::boolean is false);
+
+-- El autor de cada alerta nueva lo decide el servidor, no la app.
+create or replace function public.set_alert_author()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  new.author_name := coalesce(
+    (select trim(p.alias) from public.profiles p where p.user_id = new.user_id), 'Vecino');
+  return new;
+end;
+$$;
+revoke all on function public.set_alert_author() from public, anon, authenticated;
+
+drop trigger if exists alerts_set_author on public.alerts;
+create trigger alerts_set_author before insert on public.alerts
+  for each row execute function public.set_alert_author();
+
+-- Avatares: se ven por su URL; cada uno gestiona solo su carpeta.
+insert into storage.buckets (id, name, public)
+values ('avatars', 'avatars', true)
+on conflict (id) do nothing;
+
+drop policy if exists "avatars_select_own" on storage.objects;
+create policy "avatars_select_own" on storage.objects for select to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists "avatars_insert_own" on storage.objects;
+create policy "avatars_insert_own" on storage.objects for insert to authenticated
+  with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists "avatars_delete_own" on storage.objects;
+create policy "avatars_delete_own" on storage.objects for delete to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists "alert_images_delete_own" on storage.objects;
+create policy "alert_images_delete_own" on storage.objects for delete to authenticated
+  using (bucket_id = 'alert-images' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Eliminar la propia cuenta (borra en cascada alertas, votos, token y perfil).
+create or replace function public.delete_own_account()
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or (auth.jwt() ->> 'is_anonymous')::boolean is not false then
+    raise exception 'Solo una cuenta registrada puede eliminarse';
+  end if;
+  delete from auth.users where id = auth.uid();
+end;
+$$;
+revoke all on function public.delete_own_account() from public, anon;
+grant execute on function public.delete_own_account() to authenticated;

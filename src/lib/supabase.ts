@@ -23,3 +23,4 @@ export const supabase =
 export const remoteEnabled = supabase !== null;
 
 export const IMAGE_BUCKET = 'alert-images';
+export const AVATAR_BUCKET = 'avatars';

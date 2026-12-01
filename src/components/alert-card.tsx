@@ -46,6 +46,9 @@ export function AlertCard({ alert }: { alert: AlertWithDistance }) {
           <Text variant="titleMedium" numberOfLines={1}>
             {alert.title}
           </Text>
+          <Text variant="labelSmall" numberOfLines={1} style={{ color: theme.colors.onSurfaceVariant }}>
+            por {alert.mine ? 'vos' : alert.author.name}
+          </Text>
           <Text variant="bodySmall" numberOfLines={2} style={{ color: theme.colors.onSurfaceVariant }}>
             {alert.description}
           </Text>
