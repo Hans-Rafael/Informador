@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Chip, useTheme } from 'react-native-paper';
 
-import { CATEGORIES } from '@/lib/categories';
+import { CATEGORIES, categoryLabel } from '@/lib/categories';
 import type { CategoryId } from '@/lib/types';
 
 type Props = {
@@ -16,6 +17,7 @@ type Props = {
  */
 export function CategoryChips({ selected, onToggle }: Props) {
   const theme = useTheme();
+  useTranslation(); // para redibujar al cambiar de idioma
   const [viewport, setViewport] = useState(0);
   const [content, setContent] = useState(0);
   const [offset, setOffset] = useState(0);
@@ -48,7 +50,7 @@ export function CategoryChips({ selected, onToggle }: Props) {
             showSelectedOverlay
             onPress={() => onToggle(c.id)}
           >
-            {c.label}
+            {categoryLabel(c.id)}
           </Chip>
         ))}
       </ScrollView>

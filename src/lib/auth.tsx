@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { isAuthError, type User } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 
@@ -76,23 +77,21 @@ async function confirmCode(mode: AuthMode, email: string, token: string) {
   }
 }
 
-const MESSAGES: Record<string, string> = {
-  email_exists: 'Ese email ya tiene una cuenta.',
-  email_address_invalid: 'Revisá el email: no parece válido.',
-  validation_failed: 'Revisá los datos ingresados.',
-  otp_disabled: 'No hay ninguna cuenta con ese email.',
-  otp_expired: 'El código es incorrecto o venció. Podés pedir uno nuevo.',
-  over_email_send_rate_limit: 'Se enviaron demasiados correos. Esperá un rato e intentá de nuevo.',
-  over_request_rate_limit: 'Demasiados intentos. Esperá un momento.',
-  email_address_not_authorized: 'El servidor no puede enviar correos a esa dirección todavía.',
-  manual_linking_disabled: 'El registro no está habilitado en el servidor.',
-};
+const KNOWN_ERRORS = [
+  'email_exists',
+  'email_address_invalid',
+  'validation_failed',
+  'otp_disabled',
+  'otp_expired',
+  'over_email_send_rate_limit',
+  'over_request_rate_limit',
+  'email_address_not_authorized',
+  'manual_linking_disabled',
+];
 
 export function authErrorMessage(error: unknown): string {
-  return (
-    (isAuthError(error) && error.code && MESSAGES[error.code]) ||
-    'No pudimos completar la operación. Revisá tu conexión e intentá de nuevo.'
-  );
+  const code = isAuthError(error) ? error.code : undefined;
+  return i18n.t(`authErrors.${code && KNOWN_ERRORS.includes(code) ? code : 'generic'}`);
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {

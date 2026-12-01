@@ -1,5 +1,6 @@
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Appbar, Card, Text, useTheme } from 'react-native-paper';
 
@@ -10,6 +11,7 @@ import { useStore } from '@/lib/store';
 
 export default function NoticiasScreen() {
   const theme = useTheme();
+  const { t, i18n } = useTranslation();
   const { location } = useStore();
   const [place, setPlace] = useState<Place | null>(null);
   const [news, setNews] = useState<NewsItem[]>([]);
@@ -22,13 +24,13 @@ export default function NoticiasScreen() {
     try {
       const p = await placeFor(location);
       setPlace(p);
-      setNews(p ? await fetchLocalNews(p) : []);
+      setNews(p ? await fetchLocalNews(p, i18n.language) : []);
     } catch {
       setFailed(true);
     } finally {
       setLoading(false);
     }
-  }, [location.latitude.toFixed(2), location.longitude.toFixed(2)]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [location.latitude.toFixed(2), location.longitude.toFixed(2), i18n.language]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     load();
@@ -37,28 +39,28 @@ export default function NoticiasScreen() {
   const empty = loading ? null : failed ? (
     <EmptyState
       icon="wifi-off"
-      title="No pudimos cargar las noticias"
-      message="Revisá tu conexión e intentá de nuevo."
-      action={{ label: 'Reintentar', onPress: load }}
+      title={t('news.failTitle')}
+      message={t('news.failMessage')}
+      action={{ label: t('news.retry'), onPress: load }}
     />
   ) : (
     <EmptyState
       icon="newspaper-variant-outline"
-      title="Sin noticias locales"
+      title={t('news.emptyTitle')}
       message={
         place
-          ? `No encontramos noticias recientes de ${place.city}.`
-          : 'No pudimos saber en qué ciudad estás. Activá la ubicación para ver noticias de tu zona.'
+          ? t('news.emptyCity', { city: place.city })
+          : t('news.emptyNoCity')
       }
-      action={{ label: 'Actualizar', onPress: load }}
+      action={{ label: t('news.refresh'), onPress: load }}
     />
   );
 
   return (
     <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
       <Appbar.Header elevated>
-        <Appbar.Content title={place ? `Noticias · ${place.city}` : "Noticias"} />
-        <Appbar.Action icon="refresh" onPress={load} disabled={loading} accessibilityLabel="Actualizar" />
+        <Appbar.Content title={place ? t('news.titleCity', { city: place.city }) : t('news.title')} />
+        <Appbar.Action icon="refresh" onPress={load} disabled={loading} accessibilityLabel={t('news.refresh')} />
       </Appbar.Header>
 
       {loading && news.length === 0 ? (
@@ -74,7 +76,7 @@ export default function NoticiasScreen() {
           ListFooterComponent={
             news.length > 0 ? (
               <Text variant="labelSmall" style={[styles.footer, { color: theme.colors.onSurfaceVariant }]}>
-                Titulares de Google Noticias y Bing Noticias. Se abren en el sitio del medio.
+                {t('news.footer')}
               </Text>
             ) : null
           }

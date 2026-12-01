@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { Appbar, Badge, Banner, Button, IconButton, Menu, Text, useTheme } from 'react-native-paper';
 
@@ -16,6 +17,7 @@ import { remoteEnabled } from '@/lib/supabase';
 
 export default function HomeScreen() {
   const theme = useTheme();
+  const { t } = useTranslation();
   const router = useRouter();
   const { location, locationGranted, locating, filters, setFilters, refreshLocation } = useStore();
   const alerts = useAlertsNear(location, filters.radius);
@@ -56,7 +58,7 @@ export default function HomeScreen() {
           {RADIUS_OPTIONS.map((r) => (
             <Menu.Item
               key={r}
-              title={`Radio de ${formatRadius(r)}`}
+              title={t('home.radius', { radius: formatRadius(r) })}
               leadingIcon={r === filters.radius ? 'check' : undefined}
               onPress={() => {
                 setFilters({ radius: r });
@@ -72,12 +74,11 @@ export default function HomeScreen() {
         visible={!locationGranted && !bannerDismissed}
         icon="map-marker-off"
         actions={[
-          { label: 'Ahora no', onPress: () => setBannerDismissed(true) },
-          { label: 'Activar ubicación', onPress: refreshLocation },
+          { label: t('home.notNow'), onPress: () => setBannerDismissed(true) },
+          { label: t('home.enableLocation'), onPress: refreshLocation },
         ]}
       >
-        Activá tu ubicación para ver lo que pasa a la vuelta de tu esquina. Mientras tanto
-        mostramos Palermo.
+        {t('home.locationBanner')}
       </Banner>
 
       <View style={styles.map} onLayout={(e) => setAreaHeight(e.nativeEvent.layout.height)}>
@@ -103,13 +104,13 @@ export default function HomeScreen() {
                   setRecenter((n) => n + 1);
                   refreshLocation();
                 }}
-                accessibilityLabel="Centrar en mi ubicación"
+                accessibilityLabel={t('home.centerMe')}
               />
             </View>
           }
           header={
             <View style={styles.sectionHeader}>
-              <Text variant="titleMedium">En esta zona</Text>
+              <Text variant="titleMedium">{t('home.inArea')}</Text>
               <Badge
                 size={28}
                 style={{ backgroundColor: theme.colors.primaryContainer, color: theme.colors.onPrimaryContainer }}
@@ -128,8 +129,8 @@ export default function HomeScreen() {
               ListEmptyComponent={
                 <EmptyState
                   icon="map-search-outline"
-                  title="Todo tranquilo por acá"
-                  message="No hay alertas en tu radio. Ampliá el radio o compartí lo que está pasando."
+                  title={t('home.emptyTitle')}
+                  message={t('home.emptyMessage')}
                 />
               }
             />

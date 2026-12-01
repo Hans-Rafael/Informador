@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Animated, Modal, PanResponder, Pressable, StyleSheet, View } from 'react-native';
 import { Button, Icon, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,11 +16,7 @@ const APPBAR = 64; // alto aproximado de la barra superior: la taza no se arrast
 const TAP_SLOP = 6; // un toque que se mueve menos que esto cuenta como toque, no como arrastre
 const POSITION_KEY = 'infobarrio:cafe-posicion';
 
-const BENEFITS = [
-  'Tu alias y tu foto en las alertas que publicás',
-  'Tus alertas y tu perfil en cualquier teléfono',
-  'Recuperás todo si cambiás de teléfono',
-];
+const BENEFITS = ['coffee.benefit1', 'coffee.benefit2', 'coffee.benefit3'] as const;
 
 type Spot = { x: number; y: number }; // fracciones 0-1 del área donde se puede mover
 
@@ -31,6 +28,7 @@ const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min)
  */
 export function CoffeeButton({ bottomOffset }: { bottomOffset: number }) {
   const theme = useTheme();
+  const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { user, isAnonymous } = useAuth();
@@ -120,7 +118,7 @@ export function CoffeeButton({ bottomOffset }: { bottomOffset: number }) {
             {...responder.panHandlers}
             accessible
             accessibilityRole="button"
-            accessibilityLabel="Crear cuenta o invitar un café"
+            accessibilityLabel={t('coffee.fabLabel')}
             onAccessibilityTap={() => setOpen(true)}
             style={[
               styles.fab,
@@ -133,17 +131,17 @@ export function CoffeeButton({ bottomOffset }: { bottomOffset: number }) {
       </View>
 
       <Modal visible={open} transparent animationType="slide" statusBarTranslucent onRequestClose={() => setOpen(false)}>
-        <Pressable style={styles.backdrop} onPress={() => setOpen(false)} accessibilityLabel="Cerrar" />
+        <Pressable style={styles.backdrop} onPress={() => setOpen(false)} accessibilityLabel={t('coffee.close')} />
         <View style={[styles.sheet, { backgroundColor: theme.colors.elevation.level3, paddingBottom: insets.bottom + 16 }]}>
           <View style={[styles.handle, { backgroundColor: theme.colors.outlineVariant }]} />
 
-          <Text variant="titleLarge">Creá tu cuenta (gratis)</Text>
+          <Text variant="titleLarge">{t('coffee.createTitle')}</Text>
           <View style={styles.benefits}>
-            {BENEFITS.map((text) => (
-              <View key={text} style={styles.benefit}>
+            {BENEFITS.map((key) => (
+              <View key={key} style={styles.benefit}>
                 <Icon source="check-circle-outline" size={20} color={theme.colors.primary} />
                 <Text variant="bodyMedium" style={styles.benefitText}>
-                  {text}
+                  {t(key)}
                 </Text>
               </View>
             ))}
@@ -156,14 +154,14 @@ export function CoffeeButton({ bottomOffset }: { bottomOffset: number }) {
               router.push('/cuenta');
             }}
           >
-            Crear mi cuenta
+            {t('coffee.createButton')}
           </Button>
 
           <View style={[styles.separator, { backgroundColor: theme.colors.outlineVariant }]} />
 
-          <Text variant="titleLarge">Invitame un café (opcional)</Text>
+          <Text variant="titleLarge">{t('coffee.inviteTitle')}</Text>
           <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-            InfoBarrio es un proyecto personal y gratuito. Si te sirve, podés ayudarme a mantenerlo.
+            {t('coffee.inviteText')}
           </Text>
           <View style={styles.coffeeActions}>
             {COFFEE_LINKS.map((link) => (

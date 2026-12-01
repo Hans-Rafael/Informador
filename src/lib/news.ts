@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import * as Location from 'expo-location';
 
 import type { Coords } from './types';
@@ -52,6 +53,11 @@ function parseRss(xml: string, fallbackSource: string): NewsItem[] {
   });
 }
 
+/** Parámetro de idioma de Google Noticias según el idioma de la app. */
+function googleLang(lang: string): string {
+  return lang === 'en' ? 'en-US' : lang === 'pt' ? 'pt-BR' : 'es-419';
+}
+
 async function fetchFeed(url: string, source: string): Promise<NewsItem[]> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`news ${res.status}`);
@@ -62,15 +68,15 @@ async function fetchFeed(url: string, source: string): Promise<NewsItem[]> {
  * Noticias locales de la ciudad del usuario, de Google Noticias y Bing Noticias (que reúnen a los
  * medios locales). La búsqueda va acotada a la ciudad y a los últimos días.
  */
-export async function fetchLocalNews(place: Place): Promise<NewsItem[]> {
+export async function fetchLocalNews(place: Place, lang: string): Promise<NewsItem[]> {
   const query = encodeURIComponent(`"${place.city}"`);
   const cc = place.countryCode;
   const feeds = [
     fetchFeed(
-      `https://news.google.com/rss/search?q=${query}%20when:7d&hl=es-419&gl=${cc}&ceid=${cc}:es-419`,
-      'Google Noticias',
+      `https://news.google.com/rss/search?q=${query}%20when:7d&hl=${googleLang(lang)}&gl=${cc}&ceid=${cc}:${googleLang(lang)}`,
+      i18n.t('news.googleName'),
     ),
-    fetchFeed(`https://www.bing.com/news/search?q=${query}&format=rss&setlang=es&cc=${cc}`, 'Bing Noticias'),
+    fetchFeed(`https://www.bing.com/news/search?q=${query}&format=rss&setlang=${lang}&cc=${cc}`, i18n.t('news.bingName')),
   ];
   const results = await Promise.allSettled(feeds);
   if (results.every((r) => r.status === 'rejected')) throw new Error('news unavailable');

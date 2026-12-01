@@ -1,9 +1,11 @@
+import i18n from '@/i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Button, Card, Icon, IconButton, Text, useTheme } from 'react-native-paper';
 import { WebView as RNWebView, type WebViewMessageEvent, type WebViewProps } from 'react-native-webview';
 
-import { categoryTextColor, getCategory, SITE_TYPES } from '@/lib/categories';
+import { categoryLabel, categoryTextColor, getCategory, SITE_TYPES } from '@/lib/categories';
 import { isOnline } from '@/lib/connectivity';
 import { MAP_ICON_PATHS } from '@/lib/map-icons';
 import { distanceMeters, formatDistance } from '@/lib/geo';
@@ -110,6 +112,7 @@ export function AlertMap({
   interactive = true,
   style,
 }: AlertMapProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const { location: user } = useStore();
   const ref = useRef<RNWebView>(null);
@@ -143,7 +146,7 @@ export function AlertMap({
           return {
             id: a.id,
             title: a.title,
-            label: cat.label,
+            label: categoryLabel(a.category),
             color: categoryTextColor(a.category, theme.dark),
             icon: MAP_ICON_PATHS[cat.icon],
             coords: [a.coords.latitude, a.coords.longitude],
@@ -151,7 +154,7 @@ export function AlertMap({
         }),
         sites: sites.map((s) => ({
           name: s.name,
-          label: SITE_TYPES[s.type].label,
+          label: i18n.t(`siteTypes.${s.type}`),
           icon: MAP_ICON_PATHS[SITE_TYPES[s.type].icon],
           coords: [s.coords.latitude, s.coords.longitude],
         })),
@@ -241,15 +244,15 @@ export function AlertMap({
       {status !== 'ok' && (
         <View style={[styles.overlay, { backgroundColor: theme.colors.surfaceVariant }]}>
           {status === 'loading' ? (
-            <ActivityIndicator accessibilityLabel="Cargando mapa" />
+            <ActivityIndicator accessibilityLabel={t('map.loading')} />
           ) : (
             <>
               <Icon source="wifi-off" size={32} color={theme.colors.onSurfaceVariant} />
               <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-                Sin conexión: el mapa necesita internet. Volverá solo cuando la recuperes.
+                {t('map.offline')}
               </Text>
               <Button mode="contained-tonal" icon="refresh" onPress={retry} compact>
-                Reintentar
+                {t('map.retry')}
               </Button>
             </>
           )}
@@ -265,7 +268,7 @@ export function AlertMap({
         >
           <Icon source="wifi-off" size={16} color={theme.colors.onSurfaceVariant} />
           <Text variant="labelMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-            Sin conexión · el mapa puede verse incompleto
+            {t('map.pill')}
           </Text>
         </View>
       )}
@@ -279,10 +282,10 @@ export function AlertMap({
                 {selected.title}
               </Text>
               <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                {selectedCategory.label} · a {formatDistance(distanceMeters(user, selected.coords))} · Ver más
+                {t('map.pin', { category: categoryLabel(selected.category), distance: formatDistance(distanceMeters(user, selected.coords)) })}
               </Text>
             </View>
-            <IconButton icon="close" size={18} onPress={() => setSelectedId(undefined)} accessibilityLabel="Cerrar" />
+            <IconButton icon="close" size={18} onPress={() => setSelectedId(undefined)} accessibilityLabel={t('map.close')} />
           </View>
         </Card>
       )}

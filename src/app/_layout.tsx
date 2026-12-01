@@ -7,6 +7,7 @@ import { PaperProvider } from 'react-native-paper';
 
 import { PushBridge } from '@/components/push-bridge';
 import { Welcome } from '@/components/welcome';
+import '@/i18n';
 import { AuthProvider } from '@/lib/auth';
 import { configureNotifications } from '@/lib/push';
 import { StoreProvider, useStore } from '@/lib/store';

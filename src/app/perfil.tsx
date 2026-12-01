@@ -1,6 +1,8 @@
 import * as ImagePicker from 'expo-image-picker';
+import { LanguagePicker } from '@/components/language-picker';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import {
   ActivityIndicator,
@@ -32,6 +34,7 @@ const ALIAS_MAX = 40;
 
 export default function PerfilScreen() {
   const theme = useTheme();
+  const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { user, isRegistered, profile, setProfile, reloadProfile } = useAuth();
@@ -79,19 +82,19 @@ export default function PerfilScreen() {
   }
 
   const submitAlias = () =>
-    run('alias', 'No pudimos guardar el alias. Revisá tu conexión.', async () => {
+    run('alias', t('profile.errAlias'), async () => {
       if (!userId || !profile) return;
       await saveAlias(userId, alias);
       setProfile({ ...profile, alias: alias.trim() });
-      setMessage('Alias guardado. Se usa en las alertas que publiques desde ahora.');
+      setMessage(t('profile.aliasSaved'));
     });
 
   const changeAvatar = () =>
-    run('avatar', 'No pudimos cambiar la foto. Revisá tu conexión.', async () => {
+    run('avatar', t('profile.errAvatar'), async () => {
       if (!userId || !profile) return;
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) {
-        setMessage('Necesitamos permiso para acceder a tus fotos.');
+        setMessage(t('profile.photoPermission'));
         return;
       }
       const result = await ImagePicker.launchImageLibraryAsync({
@@ -112,8 +115,8 @@ export default function PerfilScreen() {
     run(
       kind,
       kind === 'salir'
-        ? 'No pudimos cerrar la sesión. Revisá tu conexión.'
-        : 'No pudimos eliminar la cuenta. Revisá tu conexión e intentá de nuevo.',
+        ? t('profile.errSignOut')
+        : t('profile.errDelete'),
       async () => {
         await (kind === 'salir' ? signOut() : deleteAccount());
         router.replace('/');
@@ -124,7 +127,7 @@ export default function PerfilScreen() {
   const header = (
     <Appbar.Header elevated>
       <Appbar.BackAction onPress={close} />
-      <Appbar.Content title="Mi perfil" />
+      <Appbar.Content title={t('profile.title')} />
     </Appbar.Header>
   );
 
@@ -138,9 +141,9 @@ export default function PerfilScreen() {
         ) : (
           <EmptyState
             icon="account-circle-outline"
-            title="No iniciaste sesión"
-            message="Creá tu cuenta o ingresá para ver tu perfil."
-            action={{ label: 'Ir a Mi cuenta', onPress: () => router.replace('/cuenta') }}
+            title={t('profile.notSignedTitle')}
+            message={t('profile.notSignedMessage')}
+            action={{ label: t('profile.goAccount'), onPress: () => router.replace('/cuenta') }}
           />
         )}
       </View>
@@ -161,7 +164,7 @@ export default function PerfilScreen() {
             <Avatar.Icon size={96} icon="account" />
           )}
           <Button compact loading={busy === 'avatar'} disabled={!profile || busy !== null} onPress={changeAvatar}>
-            {profile?.avatarPath ? 'Cambiar foto' : 'Agregar foto (opcional)'}
+            {profile?.avatarPath ? t('profile.changePhoto') : t('profile.addPhoto')}
           </Button>
           <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
             {user?.email}
@@ -171,9 +174,9 @@ export default function PerfilScreen() {
         {loadFailed ? (
           <EmptyState
             icon="wifi-off"
-            title="No pudimos cargar tu perfil"
-            message="Revisá tu conexión e intentá de nuevo."
-            action={{ label: 'Reintentar', onPress: load }}
+            title={t('profile.loadFailTitle')}
+            message={t('profile.loadFailMessage')}
+            action={{ label: t('profile.retry'), onPress: load }}
           />
         ) : !profile ? (
           <ActivityIndicator style={styles.loading} />
@@ -182,14 +185,14 @@ export default function PerfilScreen() {
             <View style={styles.form}>
               <TextInput
                 mode="outlined"
-                label="Alias"
+                label={t('profile.alias')}
                 value={alias}
                 onChangeText={setAlias}
                 maxLength={ALIAS_MAX}
                 disabled={busy !== null}
               />
               <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                Es público: aparece como autor de tus alertas nuevas.
+                {t('profile.aliasHint')}
               </Text>
               <Button
                 mode="contained"
@@ -197,14 +200,14 @@ export default function PerfilScreen() {
                 disabled={busy !== null || alias.trim() === profile.alias}
                 onPress={submitAlias}
               >
-                Guardar alias
+                {t('profile.saveAlias')}
               </Button>
             </View>
 
-            <List.Subheader>Mis alertas ({myAlerts.length})</List.Subheader>
+            <List.Subheader>{t('profile.myAlerts', { count: myAlerts.length })}</List.Subheader>
             {myAlerts.length === 0 ? (
               <Text variant="bodyMedium" style={styles.none}>
-                Todavía no publicaste alertas.
+                {t('profile.noAlerts')}
               </Text>
             ) : (
               myAlerts.map((a) => (
@@ -214,24 +217,25 @@ export default function PerfilScreen() {
           </>
         )}
 
-        <List.Subheader>Mis sitios ({sites.length})</List.Subheader>
+        <List.Subheader>{t('profile.mySites', { count: sites.length })}</List.Subheader>
         {sites.map((site) => (
           <List.Item
             key={site.id}
             title={site.name}
-            description={SITE_TYPES[site.type].label}
+            description={t(`siteTypes.${site.type}`)}
             left={(props) => <List.Icon {...props} icon={SITE_TYPES[site.type].icon} />}
           />
         ))}
         <List.Item
-          title="Administrar sitios"
-          description="Se guardan solo en este teléfono."
+          title={t('profile.manageSites')}
+          description={t('profile.sitesLocal')}
           left={(props) => <List.Icon {...props} icon="star-outline" />}
           right={(props) => <List.Icon {...props} icon="chevron-right" />}
           onPress={() => router.dismissTo('/mis-sitios')}
         />
+        <LanguagePicker />
 
-        <List.Subheader>Invitame un café (opcional)</List.Subheader>
+        <List.Subheader>{t('profile.invite')}</List.Subheader>
         <View style={styles.coffee}>
           {COFFEE_LINKS.map((link) => (
             <CoffeeLinkButton
@@ -254,7 +258,7 @@ export default function PerfilScreen() {
             disabled={busy !== null}
             onPress={() => setDialog('salir')}
           >
-            Cerrar sesión
+            {t('profile.signOut')}
           </Button>
           <Button
             icon="delete-forever-outline"
@@ -263,25 +267,25 @@ export default function PerfilScreen() {
             disabled={busy !== null}
             onPress={() => setDialog('eliminar')}
           >
-            Eliminar cuenta
+            {t('profile.deleteAccount')}
           </Button>
         </View>
       </ScrollView>
 
       <Portal>
         <Dialog visible={dialog !== null} onDismiss={() => setDialog(null)}>
-          <Dialog.Title>{dialog === 'eliminar' ? '¿Eliminar tu cuenta?' : '¿Cerrar sesión?'}</Dialog.Title>
+          <Dialog.Title>{dialog === 'eliminar' ? t('profile.deleteTitle') : t('profile.signOutTitle')}</Dialog.Title>
           <Dialog.Content>
             <Text variant="bodyMedium">
               {dialog === 'eliminar'
-                ? 'Se borran para siempre tu cuenta, tus alertas, fotos y votos, y los sitios guardados en este teléfono. No se puede deshacer.'
-                : 'Los sitios guardados en este teléfono se van a borrar. Tus alertas quedan en tu cuenta.'}
+                ? t('profile.deleteBody')
+                : t('profile.signOutBody')}
             </Text>
           </Dialog.Content>
           <Dialog.Actions>
-            <Button onPress={() => setDialog(null)}>Cancelar</Button>
+            <Button onPress={() => setDialog(null)}>{t('profile.cancel')}</Button>
             <Button textColor={dialog === 'eliminar' ? theme.colors.error : undefined} onPress={confirmDialog}>
-              {dialog === 'eliminar' ? 'Eliminar' : 'Cerrar sesión'}
+              {dialog === 'eliminar' ? t('profile.delete') : t('profile.signOut')}
             </Button>
           </Dialog.Actions>
         </Dialog>

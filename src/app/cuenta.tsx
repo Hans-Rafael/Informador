@@ -1,5 +1,7 @@
+import { LanguagePicker } from '@/components/language-picker';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { Appbar, Button, HelperText, SegmentedButtons, Text, TextInput, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,6 +16,7 @@ const CODE_MAX_LENGTH = 10;
 
 export default function CuentaScreen() {
   const theme = useTheme();
+  const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { user, isRegistered, sendCode, confirmCode } = useAuth();
@@ -64,22 +67,23 @@ export default function CuentaScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <Appbar.Header>
-        <Appbar.Action icon="close" onPress={close} accessibilityLabel="Cerrar" />
-        <Appbar.Content title="Mi cuenta" />
+        <Appbar.Action icon="close" onPress={close} accessibilityLabel={t('account.close')} />
+        <Appbar.Content title={t('account.title')} />
       </Appbar.Header>
+      <LanguagePicker />
 
       {!remoteEnabled ? (
         <EmptyState
           icon="cloud-off-outline"
-          title="Modo local"
-          message="Las cuentas necesitan conexión con el servidor."
+          title={t('account.localTitle')}
+          message={t('account.localMessage')}
         />
       ) : isRegistered ? (
         <EmptyState
           icon="account-check-outline"
-          title="Ya tenés tu cuenta"
+          title={t('account.haveTitle')}
           message={user?.email ?? ''}
-          action={{ label: 'Ver mi perfil', onPress: () => router.replace('/perfil') }}
+          action={{ label: t('account.seeProfile'), onPress: () => router.replace('/perfil') }}
         />
       ) : (
         <ScrollView
@@ -90,19 +94,17 @@ export default function CuentaScreen() {
             value={mode}
             onValueChange={(v) => changeMode(v as AuthMode)}
             buttons={[
-              { value: 'registro', label: 'Crear cuenta', disabled: busy },
-              { value: 'ingreso', label: 'Ingresar', disabled: busy },
+              { value: 'registro', label: t('account.signUp'), disabled: busy },
+              { value: 'ingreso', label: t('account.signIn'), disabled: busy },
             ]}
           />
           <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-            {mode === 'registro'
-              ? 'Es gratis y sin contraseña: te mandamos un código por email. Lo que ya publicaste sigue siendo tuyo.'
-              : 'Te mandamos un código a tu email. Lo que publicaste sin cuenta en este teléfono no se pasa a ella.'}
+            {mode === 'registro' ? t('account.introSignUp') : t('account.introSignIn')}
           </Text>
 
           <TextInput
             mode="outlined"
-            label="Email"
+            label={t('account.email')}
             value={email}
             onChangeText={setEmail}
             disabled={busy || codeSent}
@@ -116,7 +118,7 @@ export default function CuentaScreen() {
             <View>
               <TextInput
                 mode="outlined"
-                label="Código del email"
+                label={t('account.code')}
                 value={code}
                 onChangeText={(v) => setCode(v.replace(/\D/g, ''))}
                 disabled={busy}
@@ -125,8 +127,7 @@ export default function CuentaScreen() {
                 maxLength={CODE_MAX_LENGTH}
               />
               <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant, marginTop: 8 }}>
-                Enviamos el código a {address}. Puede tardar unos minutos. Si no lo ves, revisá la
-                carpeta de spam o correo no deseado.
+                {t('account.sentTo', { email: address })}
               </Text>
             </View>
           )}
@@ -140,18 +141,18 @@ export default function CuentaScreen() {
           {codeSent ? (
             <>
               <Button mode="contained" loading={busy} disabled={busy || code.length < CODE_MIN_LENGTH} onPress={confirm}>
-                Confirmar
+                {t('account.confirm')}
               </Button>
               <Button disabled={busy} onPress={send}>
-                Reenviar código
+                {t('account.resend')}
               </Button>
               <Button disabled={busy} onPress={() => changeMode(mode)}>
-                Cambiar email
+                {t('account.changeEmail')}
               </Button>
             </>
           ) : (
             <Button mode="contained" loading={busy} disabled={busy || !validEmail} onPress={send}>
-              Enviarme el código
+              {t('account.sendCode')}
             </Button>
           )}
         </ScrollView>

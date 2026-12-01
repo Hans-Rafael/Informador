@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import { Appbar, Button, SegmentedButtons, Text, TextInput, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,17 +12,18 @@ import type { Coords, SiteType } from '@/lib/types';
 
 export default function SitioNuevoScreen() {
   const theme = useTheme();
+  const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ type?: SiteType }>();
   const { location, addSite } = useStore();
 
   const [type, setType] = useState<SiteType>(params.type ?? 'interes');
-  const [name, setName] = useState(params.type && params.type !== 'interes' ? SITE_TYPES[params.type].label : '');
+  const [name, setName] = useState(params.type && params.type !== 'interes' ? t(`siteTypes.${params.type}`) : '');
   const [coords, setCoords] = useState<Coords>(location);
 
   const save = () => {
-    addSite({ type, name: name.trim() || SITE_TYPES[type].label, coords });
+    addSite({ type, name: name.trim() || t(`siteTypes.${type}`), coords });
     router.back();
   };
 
@@ -31,37 +33,37 @@ export default function SitioNuevoScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <Appbar.Header>
-        <Appbar.Action icon="close" onPress={() => router.back()} accessibilityLabel="Cerrar" />
-        <Appbar.Content title="Nuevo sitio" />
+        <Appbar.Action icon="close" onPress={() => router.back()} accessibilityLabel={t('newSite.close')} />
+        <Appbar.Content title={t('newSite.title')} />
       </Appbar.Header>
 
       <View style={styles.map}>
         <AlertMap center={location} radius={300} picked={coords} onPick={setCoords} />
       </View>
       <Text variant="bodySmall" style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
-        Tocá el mapa o arrastrá el pin para elegir la ubicación.
+        {t('newSite.hint')}
       </Text>
 
       <View style={[styles.form, { paddingBottom: insets.bottom + 16 }]}>
         <SegmentedButtons
           value={type}
           onValueChange={(v) => setType(v as SiteType)}
-          buttons={(Object.keys(SITE_TYPES) as SiteType[]).map((t) => ({
-            value: t,
-            label: t === 'interes' ? 'Interés' : SITE_TYPES[t].label,
-            icon: SITE_TYPES[t].icon,
+          buttons={(Object.keys(SITE_TYPES) as SiteType[]).map((k) => ({
+            value: k,
+            label: k === 'interes' ? t('newSite.interest') : t(`siteTypes.${k}`),
+            icon: SITE_TYPES[k].icon,
           }))}
         />
         <TextInput
           mode="outlined"
-          label="Nombre"
-          placeholder="Ej: Casa de mamá, Gimnasio…"
+          label={t('newSite.name')}
+          placeholder={t('newSite.namePlaceholder')}
           value={name}
           onChangeText={setName}
           maxLength={40}
         />
         <Button mode="contained" icon="content-save" onPress={save}>
-          Guardar sitio
+          {t('newSite.save')}
         </Button>
       </View>
     </KeyboardAvoidingView>

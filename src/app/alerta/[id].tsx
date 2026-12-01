@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, Share, StyleSheet, View } from 'react-native';
 import {
   Appbar,
@@ -22,12 +23,13 @@ import {
 import { AlertMap } from '@/components/alert-map';
 import { EmptyState } from '@/components/empty-state';
 import { StatusBadge } from '@/components/status-badge';
-import { categoryTextColor, getCategory, HIDDEN_REPORTS_THRESHOLD, REPORT_REASONS, VALIDATED_THRESHOLD } from '@/lib/categories';
+import { categoryLabel, categoryTextColor, getCategory, HIDDEN_REPORTS_THRESHOLD, REPORT_REASONS, VALIDATED_THRESHOLD } from '@/lib/categories';
 import { distanceMeters, formatDistance, timeAgo } from '@/lib/geo';
 import { isDemo, useStore } from '@/lib/store';
 
 export default function AlertaScreen() {
   const theme = useTheme();
+  const { t } = useTranslation();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { alerts, myAlerts, location, validatedIds, reportedIds, validateAlert, reportAlert } = useStore();
@@ -36,7 +38,7 @@ export default function AlertaScreen() {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
-  const [reason, setReason] = useState(REPORT_REASONS[0]);
+  const [reason, setReason] = useState<string>(REPORT_REASONS[0]);
   const [message, setMessage] = useState('');
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -46,12 +48,12 @@ export default function AlertaScreen() {
       <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
         <Appbar.Header>
           <Appbar.BackAction onPress={back} />
-          <Appbar.Content title="Alerta" />
+          <Appbar.Content title={t('detail.alert')} />
         </Appbar.Header>
         <EmptyState
           icon="eye-off-outline"
-          title="Alerta no disponible"
-          message="Esta alerta fue eliminada o está en revisión por reportes de la comunidad."
+          title={t('detail.unavailableTitle')}
+          message={t('detail.unavailableMessage')}
         />
       </View>
     );
@@ -63,22 +65,22 @@ export default function AlertaScreen() {
 
   const share = () =>
     Share.share({
-      message: `${category.label}: ${alert.title}\n\n${alert.description}\n\nCompartido desde InfoBarrio`,
+      message: t('detail.shareText', { category: categoryLabel(alert.category), title: alert.title, description: alert.description }),
     });
 
   return (
     <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
       <Appbar.Header elevated>
         <Appbar.BackAction onPress={back} />
-        <Appbar.Content title={category.label} />
+        <Appbar.Content title={categoryLabel(alert.category)} />
         <Menu
           visible={menuOpen}
           onDismiss={() => setMenuOpen(false)}
-          anchor={<Appbar.Action icon="dots-vertical" onPress={() => setMenuOpen(true)} accessibilityLabel="Más opciones" />}
+          anchor={<Appbar.Action icon="dots-vertical" onPress={() => setMenuOpen(true)} accessibilityLabel={t('detail.more')} />}
         >
           <Menu.Item
             leadingIcon="share-variant"
-            title="Compartir"
+            title={t('detail.share')}
             onPress={() => {
               setMenuOpen(false);
               share();
@@ -86,7 +88,7 @@ export default function AlertaScreen() {
           />
           <Menu.Item
             leadingIcon="flag-outline"
-            title={reported ? 'Ya reportada' : 'Reportar contenido'}
+            title={reported ? t('detail.reported') : t('detail.report')}
             disabled={reported || alert.mine}
             onPress={() => {
               setMenuOpen(false);
@@ -104,19 +106,19 @@ export default function AlertaScreen() {
         <View style={styles.body}>
           <View style={styles.row}>
             <Chip icon={category.icon} compact textStyle={{ color: categoryTextColor(alert.category, theme.dark) }}>
-              {category.label}
+              {categoryLabel(alert.category)}
             </Chip>
             <StatusBadge alert={alert} size={16} />
             {isDemo(alert) && (
               <Chip icon="flask-outline" compact>
-                Ejemplo
+                {t('status.demo')}
               </Chip>
             )}
           </View>
 
           <Text variant="headlineSmall">{alert.title}</Text>
           <Text variant="labelMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-            {timeAgo(alert.createdAt)} · a {formatDistance(distanceMeters(location, alert.coords))} de tu ubicación
+            {t('detail.meta', { time: timeAgo(alert.createdAt), distance: formatDistance(distanceMeters(location, alert.coords)) })}
           </Text>
 
           {alert.imageUri && <Image source={{ uri: alert.imageUri }} style={styles.image} contentFit="cover" />}
@@ -126,9 +128,9 @@ export default function AlertaScreen() {
           {/* Ver valoración de la información */}
           <Card mode="outlined">
             <Card.Title
-              title={alert.author.name}
-              subtitle={`${alert.author.contributions} aportes a la comunidad`}
-              left={(props) => <Avatar.Text {...props} label={alert.author.name.slice(0, 1)} />}
+              title={alert.mine ? t('detailYou') : alert.author.name}
+              subtitle={t('detail.contributions', { count: alert.author.contributions })}
+              left={(props) => <Avatar.Text {...props} label={(alert.mine ? t('detailYou') : alert.author.name).slice(0, 1)} />}
               right={
                 alert.author.rating === undefined
                   ? undefined
@@ -145,7 +147,7 @@ export default function AlertaScreen() {
                 <View style={styles.row}>
                   <Icon source="eye-check-outline" size={18} color={theme.colors.onSurfaceVariant} />
                   <Text variant="bodyMedium">
-                    {alert.validations} {alert.validations === 1 ? 'vecino confirmó' : 'vecinos confirmaron'}
+                    {t('detail.confirmed', { count: alert.validations })}
                   </Text>
                 </View>
                 <Text variant="labelMedium" style={{ color: theme.colors.onSurfaceVariant }}>
@@ -163,16 +165,16 @@ export default function AlertaScreen() {
               disabled={validated}
               onPress={() => {
                 validateAlert(alert.id);
-                setMessage('¡Gracias! Confirmaste esta noticia.');
+                setMessage(t('detail.thanks'));
               }}
               contentStyle={styles.buttonContent}
             >
-              {validated ? 'Ya validaste esta noticia' : 'Validar: yo también lo vi'}
+              {validated ? t('detail.validated') : t('detail.validate')}
             </Button>
           )}
           {alert.mine && (
             <Text variant="bodySmall" style={[styles.center, { color: theme.colors.onSurfaceVariant }]}>
-              Publicaste esta noticia. Tus vecinos pueden validarla.
+              {t('detail.mine')}
             </Text>
           )}
         </View>
@@ -181,24 +183,24 @@ export default function AlertaScreen() {
       <Portal>
         <Dialog visible={reportOpen} onDismiss={() => setReportOpen(false)}>
           <Dialog.Icon icon="flag" />
-          <Dialog.Title style={styles.center}>Reportar contenido</Dialog.Title>
+          <Dialog.Title style={styles.center}>{t('detail.report')}</Dialog.Title>
           <Dialog.Content>
             <RadioButton.Group value={reason} onValueChange={setReason}>
               {REPORT_REASONS.map((r) => (
-                <RadioButton.Item key={r} label={r} value={r} style={styles.radio} />
+                <RadioButton.Item key={r} label={t(`reasons.${r}`)} value={r} style={styles.radio} />
               ))}
             </RadioButton.Group>
           </Dialog.Content>
           <Dialog.Actions>
-            <Button onPress={() => setReportOpen(false)}>Cancelar</Button>
+            <Button onPress={() => setReportOpen(false)}>{t('detail.cancel')}</Button>
             <Button
               onPress={() => {
                 reportAlert(alert.id);
                 setReportOpen(false);
-                setMessage('Reporte enviado. La comunidad revisará esta alerta.');
+                setMessage(t('detail.reportSent'));
               }}
             >
-              Reportar
+              {t('detail.reportAction')}
             </Button>
           </Dialog.Actions>
         </Dialog>

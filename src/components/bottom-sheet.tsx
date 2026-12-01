@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Animated, PanResponder, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from 'react-native-paper';
 
 export type SheetSnap = 'peek' | 'half' | 'full';
@@ -25,6 +26,7 @@ type Props = {
 // así la lista de adentro conserva su propio scroll.
 export function BottomSheet({ height, header, accessory, children }: Props) {
   const theme = useTheme();
+  const { t } = useTranslation();
   const full = Math.max(height - ACCESSORY, PEEK);
   const stops = useMemo(
     () => ({ peek: full - PEEK, half: full - Math.max(height * 0.5, PEEK), full: 0 }),
@@ -92,7 +94,7 @@ export function BottomSheet({ height, header, accessory, children }: Props) {
         {accessory}
       </View>
       <View style={[styles.sheet, { backgroundColor: theme.colors.elevation.level1 }]}>
-        <View {...pan.panHandlers} style={styles.header} accessibilityLabel="Arrastrar para ver más">
+        <View {...pan.panHandlers} style={styles.header} accessibilityLabel={t('map.drag')}>
           <View style={[styles.handle, { backgroundColor: theme.colors.outlineVariant }]} />
           {header}
         </View>

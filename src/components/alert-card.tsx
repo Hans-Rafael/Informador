@@ -1,9 +1,10 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { Avatar, Card, Icon, Text, useTheme } from 'react-native-paper';
 
-import { categoryTextColor, getCategory } from '@/lib/categories';
+import { categoryLabel, categoryTextColor, getCategory } from '@/lib/categories';
 import { formatDistance, timeAgo } from '@/lib/geo';
 import { isDemo, type AlertWithDistance } from '@/lib/store';
 import { StatusBadge } from './status-badge';
@@ -15,6 +16,7 @@ const THUMB_WITH_IMAGE = 88;
 export function AlertCard({ alert }: { alert: AlertWithDistance }) {
   const theme = useTheme();
   const router = useRouter();
+  const { t } = useTranslation();
   const category = getCategory(alert.category);
   const thumbSize = alert.imageUri ? THUMB_WITH_IMAGE : THUMB_ICON;
 
@@ -41,13 +43,13 @@ export function AlertCard({ alert }: { alert: AlertWithDistance }) {
         )}
         <View style={styles.body}>
           <Text variant="labelMedium" style={{ color: categoryTextColor(alert.category, theme.dark) }}>
-            {category.label.toUpperCase()}
+            {categoryLabel(alert.category).toUpperCase()}
           </Text>
           <Text variant="titleMedium" numberOfLines={1}>
             {alert.title}
           </Text>
           <Text variant="labelSmall" numberOfLines={1} style={{ color: theme.colors.onSurfaceVariant }}>
-            por {alert.mine ? 'vos' : alert.author.name}
+            {t('card.by', { name: alert.mine ? t('card.you') : alert.author.name })}
           </Text>
           <Text variant="bodySmall" numberOfLines={2} style={{ color: theme.colors.onSurfaceVariant }}>
             {alert.description}
@@ -61,7 +63,7 @@ export function AlertCard({ alert }: { alert: AlertWithDistance }) {
               <View style={styles.badge}>
                 <Icon source="flask-outline" size={14} color={theme.colors.onSurfaceVariant} />
                 <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                  Ejemplo
+                  {t('status.demo')}
                 </Text>
               </View>
             )}

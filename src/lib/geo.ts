@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+
 import type { Coords } from './types';
 
 // Palermo, Buenos Aires: ubicación de respaldo si el usuario no da permiso de ubicación.
@@ -25,12 +27,12 @@ export function formatRadius(meters: number): string {
 
 export function timeAgo(timestamp: number): string {
   const minutes = Math.floor((Date.now() - timestamp) / 60000);
-  if (minutes < 1) return 'Ahora';
-  if (minutes < 60) return `Hace ${minutes} min`;
+  if (minutes < 1) return i18n.t('time.now');
+  if (minutes < 60) return i18n.t('time.minutes', { count: minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `Hace ${hours} h`;
+  if (hours < 24) return i18n.t('time.hours', { count: hours });
   const days = Math.floor(hours / 24);
-  return days === 1 ? 'Ayer' : `Hace ${days} días`;
+  return days === 1 ? i18n.t('time.yesterday') : i18n.t('time.days', { count: days });
 }
 
 // Desplaza unas coordenadas N metros hacia el norte y E metros hacia el este.

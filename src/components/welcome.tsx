@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Icon, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,14 +8,15 @@ import { useStore } from '@/lib/store';
 import { remoteEnabled } from '@/lib/supabase';
 
 const POINTS = [
-  { icon: 'map-marker-radius', text: 'Mirá qué está pasando a la vuelta de tu esquina.' },
-  { icon: 'share-variant', text: 'Contale a tus vecinos lo que ves, en pocos toques.' },
-  { icon: 'check-decagram', text: 'Validá las noticias para que la comunidad pueda confiar.' },
-];
+  { icon: 'map-marker-radius', key: 'welcome.point1' },
+  { icon: 'share-variant', key: 'welcome.point2' },
+  { icon: 'check-decagram', key: 'welcome.point3' },
+] as const;
 
 /** Pantalla de primer uso: explica la app y para qué se pide la ubicación, antes del aviso del sistema. */
 export function Welcome() {
   const theme = useTheme();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { completeOnboarding } = useStore();
   const [busy, setBusy] = useState(false);
@@ -39,7 +41,7 @@ export function Welcome() {
           InfoBarrio
         </Text>
         <Text variant="titleMedium" style={styles.tagline}>
-          Tu ciudad, tu noticia.
+          {t('welcome.tagline')}
         </Text>
 
         <View style={styles.points}>
@@ -47,7 +49,7 @@ export function Welcome() {
             <View key={p.icon} style={styles.point}>
               <Icon source={p.icon} size={28} color={theme.colors.primary} />
               <Text variant="bodyLarge" style={styles.pointText}>
-                {p.text}
+                {t(p.key)}
               </Text>
             </View>
           ))}
@@ -56,20 +58,18 @@ export function Welcome() {
         <View style={[styles.why, { backgroundColor: theme.colors.surfaceVariant }]}>
           <Icon source="crosshairs-gps" size={22} color={theme.colors.onSurfaceVariant} />
           <Text variant="bodyMedium" style={[styles.pointText, { color: theme.colors.onSurfaceVariant }]}>
-            Usamos tu ubicación para mostrarte las alertas cercanas y ubicar lo que compartas.
-            {remoteEnabled
-              ? ' También te avisamos cuando haya algo nuevo cerca: guardamos solo tu zona aproximada, nunca tu posición exacta.'
-              : ' Podés cambiar el radio cuando quieras.'}
+            {t('welcome.why')}
+            {remoteEnabled ? t('welcome.whyRemote') : t('welcome.whyLocal')}
           </Text>
         </View>
       </ScrollView>
 
       <View style={styles.actions}>
         <Button mode="contained" icon="map-marker-check" loading={busy} disabled={busy} onPress={() => finish(true)}>
-          Activar ubicación
+          {t('welcome.enable')}
         </Button>
         <Button disabled={busy} onPress={() => finish(false)}>
-          Ahora no, usar Palermo
+          {t('welcome.notNow')}
         </Button>
       </View>
     </View>

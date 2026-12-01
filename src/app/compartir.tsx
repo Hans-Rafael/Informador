@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import {
   Appbar,
@@ -18,7 +19,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AlertMap } from '@/components/alert-map';
-import { CATEGORIES } from '@/lib/categories';
+import { CATEGORIES, categoryLabel } from '@/lib/categories';
 import { useStore } from '@/lib/store';
 import type { CategoryId, Coords } from '@/lib/types';
 
@@ -27,6 +28,7 @@ const DESCRIPTION_MAX = 400;
 
 export default function CompartirScreen() {
   const theme = useTheme();
+  const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { location, publishAlert } = useStore();
@@ -54,7 +56,7 @@ export default function CompartirScreen() {
       ? await ImagePicker.requestCameraPermissionsAsync()
       : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      setMessage('Necesitamos permiso para acceder a tus fotos.');
+      setMessage(t('share.photoPermission'));
       return;
     }
     const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.7, allowsEditing: true };
@@ -78,7 +80,7 @@ export default function CompartirScreen() {
         coords: coords ?? location,
       });
     } catch {
-      setMessage('No pudimos publicar. Revisá tu conexión e intentá de nuevo.');
+      setMessage(t('share.errPublish'));
       return;
     } finally {
       setPublishing(false);
@@ -98,17 +100,16 @@ export default function CompartirScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <Appbar.Header elevated>
-        <Appbar.Action icon="close" onPress={() => router.back()} accessibilityLabel="Cerrar" />
-        <Appbar.Content title="Compartir mi noticia" />
+        <Appbar.Action icon="close" onPress={() => router.back()} accessibilityLabel={t('share.close')} />
+        <Appbar.Content title={t('share.title')} />
       </Appbar.Header>
 
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-          Contale a tus vecinos qué está pasando. Aportá información verídica: la comunidad la
-          valida.
+          {t('share.intro')}
         </Text>
 
-        <Text variant="titleSmall">1. Tipo de noticia</Text>
+        <Text variant="titleSmall">{t('share.step1')}</Text>
         <View style={styles.chips}>
           {CATEGORIES.map((c) => (
             <Chip
@@ -119,19 +120,19 @@ export default function CompartirScreen() {
               showSelectedOverlay
               onPress={() => setCategory(c.id)}
             >
-              {c.label}
+              {categoryLabel(c.id)}
             </Chip>
           ))}
         </View>
         <HelperText type="error" visible={submitted && errors.category}>
-          Elegí una categoría.
+          {t('share.pickCategory')}
         </HelperText>
 
-        <Text variant="titleSmall">2. ¿Qué está pasando?</Text>
+        <Text variant="titleSmall">{t('share.step2')}</Text>
         <TextInput
           mode="outlined"
-          label="Título"
-          placeholder="Ej: Semáforo roto, Feria vecinal…"
+          label={t('share.titleLabel')}
+          placeholder={t('share.titlePlaceholder')}
           value={title}
           onChangeText={setTitle}
           maxLength={TITLE_MAX}
@@ -139,12 +140,12 @@ export default function CompartirScreen() {
           right={<TextInput.Affix text={`${title.length}/${TITLE_MAX}`} />}
         />
         <HelperText type="error" visible={submitted && errors.title}>
-          El título debe tener al menos 5 caracteres.
+          {t('share.titleError')}
         </HelperText>
         <TextInput
           mode="outlined"
-          label="Detalles"
-          placeholder="Dónde, cuándo y todo lo que ayude a tus vecinos."
+          label={t('share.details')}
+          placeholder={t('share.detailsPlaceholder')}
           value={description}
           onChangeText={setDescription}
           maxLength={DESCRIPTION_MAX}
@@ -155,11 +156,11 @@ export default function CompartirScreen() {
         />
         <HelperText type={submitted && errors.description ? 'error' : 'info'} visible>
           {submitted && errors.description
-            ? 'Agregá un poco más de detalle (mínimo 10 caracteres).'
+            ? t('share.detailsError')
             : `${description.length}/${DESCRIPTION_MAX}`}
         </HelperText>
 
-        <Text variant="titleSmall">3. Imagen (opcional)</Text>
+        <Text variant="titleSmall">{t('share.step3')}</Text>
         {imageUri ? (
           <View>
             <Image source={{ uri: imageUri }} style={styles.preview} contentFit="cover" />
@@ -168,23 +169,23 @@ export default function CompartirScreen() {
               mode="contained"
               style={styles.removeImage}
               onPress={() => setImageUri(undefined)}
-              accessibilityLabel="Quitar imagen"
+              accessibilityLabel={t('share.removeImage')}
             />
           </View>
         ) : (
           <View style={styles.row}>
             <Button mode="outlined" icon="camera" onPress={() => pickImage(true)} style={styles.flex}>
-              Cámara
+              {t('share.camera')}
             </Button>
             <Button mode="outlined" icon="image" onPress={() => pickImage(false)} style={styles.flex}>
-              Galería
+              {t('share.gallery')}
             </Button>
           </View>
         )}
 
-        <Text variant="titleSmall" style={styles.section}>4. Ubicación</Text>
+        <Text variant="titleSmall" style={styles.section}>{t('share.step4')}</Text>
         <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-          {coords ? 'Ubicación elegida en el mapa.' : 'Usamos tu ubicación actual.'}
+          {coords ? t('share.locChosen') : t('share.locCurrent')}
         </Text>
         <View style={[styles.map, { borderColor: theme.colors.outlineVariant }]}>
           <AlertMap
@@ -202,7 +203,7 @@ export default function CompartirScreen() {
             setPicking(true);
           }}
         >
-          {coords ? 'Cambiar ubicación' : 'Elegir en el mapa'}
+          {coords ? t('share.changeLoc') : t('share.chooseLoc')}
         </Button>
 
         <Button
@@ -214,22 +215,22 @@ export default function CompartirScreen() {
           style={styles.publish}
           contentStyle={styles.publishContent}
         >
-          Publicar
+          {t('share.publish')}
         </Button>
       </ScrollView>
 
       <Modal visible={picking} animationType="slide" onRequestClose={() => setPicking(false)}>
         <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
           <Appbar.Header>
-            <Appbar.Action icon="close" onPress={() => setPicking(false)} accessibilityLabel="Cancelar" />
-            <Appbar.Content title="Elegir ubicación" />
+            <Appbar.Action icon="close" onPress={() => setPicking(false)} accessibilityLabel={t('share.pickerCancel')} />
+            <Appbar.Content title={t('share.pickerTitle')} />
           </Appbar.Header>
           <View style={styles.flex}>
             <AlertMap center={draft ?? location} radius={250} picked={draft ?? location} onPick={setDraft} />
           </View>
           <View style={[styles.pickerFooter, { paddingBottom: insets.bottom + 16 }]}>
             <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-              Tocá el mapa o arrastrá el pin.
+              {t('share.pickerHint')}
             </Text>
             <Button
               mode="contained"
@@ -239,7 +240,7 @@ export default function CompartirScreen() {
                 setPicking(false);
               }}
             >
-              Confirmar ubicación
+              {t('share.pickerConfirm')}
             </Button>
           </View>
         </View>

@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet } from 'react-native';
 import { Appbar, Avatar, useTheme } from 'react-native-paper';
 
@@ -9,17 +10,18 @@ import { avatarUrl } from '@/lib/remote';
 export function AccountButton() {
   const theme = useTheme();
   const router = useRouter();
+  const { t } = useTranslation();
   const { isRegistered, profile } = useAuth();
 
   if (!isRegistered) {
     return (
-      <Appbar.Action icon="account-circle-outline" onPress={() => router.push('/cuenta')} accessibilityLabel="Mi cuenta" />
+      <Appbar.Action icon="account-circle-outline" onPress={() => router.push('/cuenta')} accessibilityLabel={t('home.myAccount')} />
     );
   }
 
   const open = () => router.push('/perfil');
   if (!profile?.avatarPath) {
-    return <Appbar.Action icon="account-circle" color={theme.colors.primary} onPress={open} accessibilityLabel="Mi perfil" />;
+    return <Appbar.Action icon="account-circle" color={theme.colors.primary} onPress={open} accessibilityLabel={t('home.myProfile')} />;
   }
 
   return (
@@ -27,7 +29,7 @@ export function AccountButton() {
       onPress={open}
       style={styles.row}
       accessibilityRole="button"
-      accessibilityLabel={`Mi perfil${profile.alias ? `, ${profile.alias}` : ''}`}
+      accessibilityLabel={`${t('home.myProfile')}${profile.alias ? `, ${profile.alias}` : ''}`}
     >
       <Avatar.Image size={36} source={{ uri: avatarUrl(profile.avatarPath) }} />
     </Pressable>

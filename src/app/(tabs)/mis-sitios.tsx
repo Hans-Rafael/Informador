@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Appbar, Card, FAB, IconButton, List, Text, useTheme } from 'react-native-paper';
 
@@ -12,6 +13,7 @@ import type { Site, SiteType } from '@/lib/types';
 
 function SiteItem({ site, expanded, onToggle }: { site: Site; expanded: boolean; onToggle: () => void }) {
   const theme = useTheme();
+  const { t } = useTranslation();
   const { filters, removeSite } = useStore();
   const alerts = useAlertsNear(site.coords, filters.radius);
 
@@ -19,11 +21,11 @@ function SiteItem({ site, expanded, onToggle }: { site: Site; expanded: boolean;
     <Card mode="contained" style={styles.card}>
       <List.Item
         title={site.name}
-        description={`${SITE_TYPES[site.type].label} · ${alerts.length} alertas a menos de ${formatRadius(filters.radius)}`}
+        description={t('sites.summary', { type: t(`siteTypes.${site.type}`), count: alerts.length, radius: formatRadius(filters.radius) })}
         left={(props) => <List.Icon {...props} icon={SITE_TYPES[site.type].icon} color={theme.colors.primary} />}
         right={() => (
           <View style={styles.row}>
-            <IconButton icon="delete-outline" onPress={() => removeSite(site.id)} accessibilityLabel="Eliminar sitio" />
+            <IconButton icon="delete-outline" onPress={() => removeSite(site.id)} accessibilityLabel={t('sites.delete')} />
             <List.Icon icon={expanded ? 'chevron-up' : 'chevron-down'} />
           </View>
         )}
@@ -33,7 +35,7 @@ function SiteItem({ site, expanded, onToggle }: { site: Site; expanded: boolean;
         <View style={styles.alerts}>
           {alerts.length === 0 ? (
             <Text variant="bodyMedium" style={[styles.none, { color: theme.colors.onSurfaceVariant }]}>
-              No hay alertas cerca de este sitio.
+              {t('sites.noneNear')}
             </Text>
           ) : (
             alerts.map((a) => <AlertCard key={a.id} alert={a} />)
@@ -46,6 +48,7 @@ function SiteItem({ site, expanded, onToggle }: { site: Site; expanded: boolean;
 
 export default function MisSitiosScreen() {
   const theme = useTheme();
+  const { t } = useTranslation();
   const router = useRouter();
   const { sites } = useStore();
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -56,18 +59,18 @@ export default function MisSitiosScreen() {
   return (
     <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
       <Appbar.Header elevated>
-        <Appbar.Content title="Mis sitios" />
+        <Appbar.Content title={t('sites.title')} />
       </Appbar.Header>
 
       <ScrollView contentContainerStyle={styles.content}>
         <Text variant="bodyMedium" style={[styles.intro, { color: theme.colors.onSurfaceVariant }]}>
-          Guardá los lugares que te importan y enterate de lo que pasa cerca de ellos.
+          {t('sites.intro')}
         </Text>
 
         {missing.map((type) => (
           <Card key={type} mode="outlined" style={styles.card} onPress={() => add(type)}>
             <List.Item
-              title={`Agregar ${SITE_TYPES[type].label.toLowerCase()}`}
+              title={t('sites.addType', { type: t(`siteTypes.${type}`).toLowerCase() })}
               left={(props) => <List.Icon {...props} icon={SITE_TYPES[type].icon} />}
               right={(props) => <List.Icon {...props} icon="plus" />}
             />
@@ -86,13 +89,13 @@ export default function MisSitiosScreen() {
         {sites.length === 0 && (
           <EmptyState
             icon="map-marker-star-outline"
-            title="Todavía no tenés sitios"
-            message="Agregá tu casa, tu trabajo o cualquier lugar de interés."
+            title={t('sites.emptyTitle')}
+            message={t('sites.emptyMessage')}
           />
         )}
       </ScrollView>
 
-      <FAB icon="map-marker-plus" label="Agregar sitio" style={styles.fab} onPress={() => add('interes')} />
+      <FAB icon="map-marker-plus" label={t('sites.add')} style={styles.fab} onPress={() => add('interes')} />
     </View>
   );
 }

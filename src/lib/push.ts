@@ -3,6 +3,8 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
+import i18n from '@/i18n';
+
 export type PushFailure = 'denied' | 'no-device' | 'error';
 export type PushResult = { token: string } | { failure: PushFailure };
 
@@ -29,7 +31,7 @@ export async function getPushToken(ask: boolean): Promise<PushResult> {
     if (Platform.OS === 'android') {
       // Desde Android 8 toda notificación necesita un canal; el id debe coincidir con el de push.sql.
       await Notifications.setNotificationChannelAsync('alertas', {
-        name: 'Alertas cercanas',
+        name: i18n.t('notificationChannel'),
         importance: Notifications.AndroidImportance.HIGH,
       });
     }

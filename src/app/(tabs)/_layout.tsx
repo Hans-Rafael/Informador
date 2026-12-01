@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { CommonActions } from 'expo-router/react-navigation';
 import { Tabs } from 'expo-router/js-tabs';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { BottomNavigation, Icon } from 'react-native-paper';
 
@@ -15,8 +16,11 @@ const TAB_ICONS: Record<string, [focused: string, unfocused: string]> = {
   noticias: ['newspaper-variant', 'newspaper-variant-outline'],
 };
 
+const TAB_KEYS: Record<string, string> = { index: 'home', alertas: 'alerts', nueva: 'share', 'mis-sitios': 'sites', noticias: 'news' };
+
 export default function TabLayout() {
   const router = useRouter();
+  const { t } = useTranslation();
   // Alto real de la barra inferior, para que el botón de café flote justo encima.
   const [barHeight, setBarHeight] = useState(80);
   return (
@@ -53,17 +57,17 @@ export default function TabLayout() {
             const [on, off] = TAB_ICONS[route.name] ?? ['circle', 'circle-outline'];
             return <Icon source={focused ? on : off} size={24} color={color} />;
           }}
-          getLabelText={({ route }) => descriptors[route.key].options.title ?? route.name}
+          getLabelText={({ route }) => t(`tabs.${TAB_KEYS[route.name] ?? 'home'}`)}
           getBadge={({ route }) => descriptors[route.key].options.tabBarBadge}
         />
         </View>
       )}
     >
-      <Tabs.Screen name="index" options={{ title: 'Inicio' }} />
-      <Tabs.Screen name="alertas" options={{ title: 'Alertas' }} />
-      <Tabs.Screen name="nueva" options={{ title: 'Compartir' }} />
-      <Tabs.Screen name="mis-sitios" options={{ title: 'Mis sitios' }} />
-      <Tabs.Screen name="noticias" options={{ title: 'Noticias' }} />
+      <Tabs.Screen name="index" options={{ title: t('tabs.home') }} />
+      <Tabs.Screen name="alertas" options={{ title: t('tabs.alerts') }} />
+      <Tabs.Screen name="nueva" options={{ title: t('tabs.share') }} />
+      <Tabs.Screen name="mis-sitios" options={{ title: t('tabs.sites') }} />
+      <Tabs.Screen name="noticias" options={{ title: t('tabs.news') }} />
     </Tabs>
     <CoffeeButton bottomOffset={barHeight} />
     </View>
