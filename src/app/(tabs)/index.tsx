@@ -148,7 +148,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   map: { flex: 1, overflow: 'hidden' },
-  sheetTitle: { fontWeight: '800' },
+  sheetTitle: { fontWeight: '800', fontSize: 18, lineHeight: 24 },
   accessory: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   sectionHeader: {
     flexDirection: 'row',
