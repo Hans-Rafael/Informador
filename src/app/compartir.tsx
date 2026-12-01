@@ -5,9 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import {
-  Appbar,
   Button,
-  Chip,
   HelperText,
   IconButton,
   Snackbar,
@@ -18,6 +16,8 @@ import {
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AppHeader } from '@/components/app-header';
+import { BevelButton } from '@/components/bevel-button';
 import { AlertMap } from '@/components/alert-map';
 import { CATEGORIES, categoryLabel } from '@/lib/categories';
 import { useStore } from '@/lib/store';
@@ -99,10 +99,7 @@ export default function CompartirScreen() {
       style={[styles.flex, { backgroundColor: theme.colors.background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <Appbar.Header elevated>
-        <Appbar.Action icon="close" onPress={() => router.back()} accessibilityLabel={t('share.close')} />
-        <Appbar.Content title={t('share.title')} />
-      </Appbar.Header>
+      <AppHeader title={t('share.title')} onBack={() => router.back()} backIcon="close" backLabel={t('share.close')} />
 
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
@@ -112,16 +109,14 @@ export default function CompartirScreen() {
         <Text variant="titleSmall">{t('share.step1')}</Text>
         <View style={styles.chips}>
           {CATEGORIES.map((c) => (
-            <Chip
+            <BevelButton
               key={c.id}
               icon={c.icon}
-              mode={category === c.id ? 'flat' : 'outlined'}
-              selected={category === c.id}
-              showSelectedOverlay
+              label={categoryLabel(c.id)}
+              active={category === c.id}
+              accessibilityLabel={categoryLabel(c.id)}
               onPress={() => setCategory(c.id)}
-            >
-              {categoryLabel(c.id)}
-            </Chip>
+            />
           ))}
         </View>
         <HelperText type="error" visible={submitted && errors.category}>
@@ -221,10 +216,7 @@ export default function CompartirScreen() {
 
       <Modal visible={picking} animationType="slide" onRequestClose={() => setPicking(false)}>
         <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
-          <Appbar.Header>
-            <Appbar.Action icon="close" onPress={() => setPicking(false)} accessibilityLabel={t('share.pickerCancel')} />
-            <Appbar.Content title={t('share.pickerTitle')} />
-          </Appbar.Header>
+          <AppHeader title={t('share.pickerTitle')} onBack={() => setPicking(false)} backIcon="close" backLabel={t('share.pickerCancel')} />
           <View style={styles.flex}>
             <AlertMap center={draft ?? location} radius={250} picked={draft ?? location} onPick={setDraft} />
           </View>
@@ -256,7 +248,7 @@ export default function CompartirScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: 16, gap: 8, paddingBottom: 32 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginHorizontal: -4 },
   textarea: { minHeight: 120 },
   row: { flexDirection: 'row', gap: 12 },
   preview: { width: '100%', height: 200, borderRadius: 16 },

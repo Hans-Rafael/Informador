@@ -13,15 +13,25 @@ export type NewsItem = {
 
 export type Place = { city: string; region?: string; countryCode: string };
 
+// Entidades numéricas (&#237; o &#xED;): los medios acentúan así los titulares.
+const numericEntities = (s: string) =>
+  s.replace(/&#(x[0-9a-f]+|\d+);/gi, (m, code: string) => {
+    const n = code[0].toLowerCase() === 'x' ? parseInt(code.slice(1), 16) : parseInt(code, 10);
+    return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : m;
+  });
+
 const decode = (s: string) =>
-  s
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&amp;/g, '&')
-    .trim();
+  numericEntities(
+    numericEntities(
+      s
+        .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&apos;/g, "'")
+        .replace(/&amp;/g, '&'),
+    ),
+  ).trim();
 
 const tag = (xml: string, name: string) => {
   const m = xml.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`));

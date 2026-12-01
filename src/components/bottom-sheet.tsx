@@ -93,9 +93,9 @@ export function BottomSheet({ height, header, accessory, children }: Props) {
       <View style={styles.accessory} pointerEvents="box-none">
         {accessory}
       </View>
-      <View style={[styles.sheet, { backgroundColor: theme.colors.elevation.level1 }]}>
+      <View style={[styles.sheet, { backgroundColor: theme.colors.elevation.level1, borderTopColor: theme.colors.primary }]}>
         <View {...pan.panHandlers} style={styles.header} accessibilityLabel={t('map.drag')}>
-          <View style={[styles.handle, { backgroundColor: theme.colors.outlineVariant }]} />
+          <View style={[styles.handle, { backgroundColor: theme.colors.outline }]} />
           {header}
         </View>
         <View style={styles.flex}>{children(snap === 'full', stops[snap])}</View>
@@ -110,8 +110,9 @@ const styles = StyleSheet.create({
   accessory: { height: ACCESSORY, alignItems: 'flex-end', justifyContent: 'center', paddingHorizontal: 12 },
   sheet: {
     flex: 1,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    borderTopWidth: 2,
     overflow: 'hidden',
     elevation: 8,
     shadowColor: '#000',
@@ -120,5 +121,5 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: -2 },
   },
   header: { paddingBottom: 4 },
-  handle: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, marginTop: 10, marginBottom: 4 },
+  handle: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, marginTop: 10, marginBottom: 4 },
 });

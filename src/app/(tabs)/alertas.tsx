@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, FlatList, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import {
-  Appbar,
   Button,
   Chip,
   Divider,
@@ -15,7 +14,9 @@ import {
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AppHeader } from '@/components/app-header';
 import { AlertCard } from '@/components/alert-card';
+import { BevelButton } from '@/components/bevel-button';
 import { CategoryChips } from '@/components/category-chips';
 import { EmptyState } from '@/components/empty-state';
 import { RADIUS_OPTIONS } from '@/lib/categories';
@@ -58,14 +59,14 @@ export default function AlertasScreen() {
 
   return (
     <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
-      <Appbar.Header elevated>
-        <Appbar.Content title={t('alerts.title')} />
-        <Appbar.Action
+      <AppHeader title={t('alerts.title')}>
+        <BevelButton
           icon={activeFilters > 0 ? 'filter' : 'filter-outline'}
+          active={activeFilters > 0}
           onPress={() => setShowFilters(true)}
           accessibilityLabel={t('alerts.filters')}
         />
-      </Appbar.Header>
+      </AppHeader>
 
       {/* Acceso rápido por categoría */}
       <CategoryChips selected={filters.categories} onToggle={toggleCategory} />

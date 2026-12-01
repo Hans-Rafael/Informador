@@ -2,8 +2,10 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, StyleSheet, View } from 'react-native';
-import { Appbar, Badge, Banner, Button, IconButton, Menu, Text, useTheme } from 'react-native-paper';
+import { Badge, Banner, IconButton, Menu, Text, useTheme } from 'react-native-paper';
 
+import { AppHeader } from '@/components/app-header';
+import { BevelButton } from '@/components/bevel-button';
 import { BottomSheet } from '@/components/bottom-sheet';
 import { AlertCard } from '@/components/alert-card';
 import { AccountButton } from '@/components/account-button';
@@ -31,11 +33,10 @@ export default function HomeScreen() {
 
   return (
     <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
-      <Appbar.Header mode="small" elevated>
-        <Appbar.Content
-          title={
-            <View>
-              <Text variant="titleLarge" style={{ color: theme.colors.primary, fontWeight: '700' }}>
+      <AppHeader
+        titleNode={
+<View>
+              <Text variant="titleLarge" style={{ color: theme.colors.primary, fontWeight: '800' }}>
                 InfoBarrio
               </Text>
               {alias !== '' && (
@@ -44,15 +45,18 @@ export default function HomeScreen() {
                 </Text>
               )}
             </View>
-          }
-        />
+        }
+      >
         <Menu
           visible={radiusMenu}
           onDismiss={() => setRadiusMenu(false)}
           anchor={
-            <Button icon="radius-outline" compact onPress={() => setRadiusMenu(true)}>
-              {formatRadius(filters.radius)}
-            </Button>
+            <BevelButton
+              icon="radius-outline"
+              label={formatRadius(filters.radius)}
+              onPress={() => setRadiusMenu(true)}
+              accessibilityLabel={t('home.radius', { radius: formatRadius(filters.radius) })}
+            />
           }
         >
           {RADIUS_OPTIONS.map((r) => (
@@ -68,7 +72,7 @@ export default function HomeScreen() {
           ))}
         </Menu>
         {remoteEnabled && <AccountButton />}
-      </Appbar.Header>
+      </AppHeader>
 
       <Banner
         visible={!locationGranted && !bannerDismissed}
@@ -110,7 +114,7 @@ export default function HomeScreen() {
           }
           header={
             <View style={styles.sectionHeader}>
-              <Text variant="titleMedium">{t('home.inArea')}</Text>
+              <Text variant="titleLarge" style={styles.sheetTitle}>{t('home.inArea')}</Text>
               <Badge
                 size={28}
                 style={{ backgroundColor: theme.colors.primaryContainer, color: theme.colors.onPrimaryContainer }}
@@ -144,6 +148,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   map: { flex: 1, overflow: 'hidden' },
+  sheetTitle: { fontWeight: '800' },
   accessory: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   sectionHeader: {
     flexDirection: 'row',

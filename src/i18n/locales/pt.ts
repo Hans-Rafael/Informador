@@ -1,7 +1,7 @@
 import type { Translation } from './es';
 
 const pt: Translation = {
-  common: { language: 'Idioma' },
+  common: { back: 'Voltar', language: 'Idioma' },
   sites: {
     title: 'Meus locais',
     intro: 'Salve os lugares que importam para você e saiba o que acontece perto deles.',
@@ -19,10 +19,14 @@ const pt: Translation = {
     localTitle: 'Modo local', localMessage: 'As contas precisam de conexão com o servidor.',
     haveTitle: 'Você já tem sua conta', seeProfile: 'Ver meu perfil',
     signUp: 'Criar conta', signIn: 'Entrar',
-    introSignUp: 'É grátis e sem senha: enviamos um código por e-mail. O que você já publicou continua sendo seu.',
-    introSignIn: 'Enviamos um código para o seu e-mail. O que você publicou sem conta neste celular não é transferido para ela.',
+    introSignUp: 'É grátis e sem senha: enviamos um código por e-mail. O que você já publicou continua sendo seu. Se não encontrar o e-mail, lembre-se de verificar a pasta de spam ou lixo eletrônico.',
+    introSignIn: 'Enviamos um código para o seu e-mail. O que você publicou sem conta neste celular não é transferido para ela. Se não encontrar o e-mail, lembre-se de verificar a pasta de spam ou lixo eletrônico.',
     email: 'E-mail', code: 'Código do e-mail',
     sentTo: 'Enviamos o código para {{email}}. Pode demorar alguns minutos. Se não encontrar, verifique a pasta de spam ou lixo eletrônico.',
+    latestOnly: "Use sempre o código mais recente: se pedir outro, o anterior deixa de funcionar.",
+    resendIn: "Reenviar código ({{seconds}} s)",
+    haveCode: "Já tenho um código",
+    wrongTab: "Você está em “{{current}}”. Use “Criar conta” só com um e-mail novo; se esse e-mail já tem conta, mude para “Entrar” e peça o código por lá.",
     confirm: 'Confirmar', resend: 'Reenviar código', changeEmail: 'Alterar e-mail', sendCode: 'Enviar o código',
   },
   authErrors: {
@@ -31,7 +35,7 @@ const pt: Translation = {
     validation_failed: 'Verifique os dados informados.',
     otp_disabled: 'Não há nenhuma conta com esse e-mail.',
     otp_expired: 'O código está incorreto ou expirou. Você pode pedir um novo.',
-    over_email_send_rate_limit: 'Foram enviados e-mails demais. Aguarde um pouco e tente de novo.',
+    over_email_send_rate_limit: "Foram enviados e-mails demais. Aguarde um pouco ou use o último código recebido em “Já tenho um código”.",
     over_request_rate_limit: 'Tentativas demais. Aguarde um momento.',
     email_address_not_authorized: 'O servidor ainda não pode enviar e-mails para esse endereço.',
     manual_linking_disabled: 'O cadastro não está habilitado no servidor.',

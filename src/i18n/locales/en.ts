@@ -1,7 +1,7 @@
 import type { Translation } from './es';
 
 const en: Translation = {
-  common: { language: 'Language' },
+  common: { back: 'Back', language: 'Language' },
   sites: {
     title: 'My places',
     intro: 'Save the places you care about and stay informed about what happens near them.',
@@ -19,10 +19,14 @@ const en: Translation = {
     localTitle: 'Local mode', localMessage: 'Accounts need a connection to the server.',
     haveTitle: 'You already have an account', seeProfile: 'View my profile',
     signUp: 'Create account', signIn: 'Sign in',
-    introSignUp: "It's free and passwordless: we email you a code. What you already posted stays yours.",
-    introSignIn: "We'll email you a code. What you posted without an account on this phone won't be moved to it.",
+    introSignUp: "It's free and passwordless: we email you a code. What you already posted stays yours. If you don't see the email, remember to check your spam or junk folder.",
+    introSignIn: "We'll email you a code. What you posted without an account on this phone won't be moved to it. If you don't see the email, remember to check your spam or junk folder.",
     email: 'Email', code: 'Code from the email',
     sentTo: "We sent the code to {{email}}. It may take a few minutes. If you don't see it, check your spam or junk folder.",
+    latestOnly: "Always use the most recent code: if you request another one, the previous one stops working.",
+    resendIn: "Resend code ({{seconds}} s)",
+    haveCode: "I already have a code",
+    wrongTab: "You're on “{{current}}”. Use “Create account” only with a new email; if that email already has an account, switch to “Sign in” and request the code from there.",
     confirm: 'Confirm', resend: 'Resend code', changeEmail: 'Change email', sendCode: 'Send me the code',
   },
   authErrors: {
@@ -31,7 +35,7 @@ const en: Translation = {
     validation_failed: 'Check the data you entered.',
     otp_disabled: 'There is no account with that email.',
     otp_expired: 'The code is wrong or has expired. You can request a new one.',
-    over_email_send_rate_limit: 'Too many emails were sent. Wait a while and try again.',
+    over_email_send_rate_limit: "Too many emails were sent. Wait a while or use the last code you received with “I already have a code”.",
     over_request_rate_limit: 'Too many attempts. Wait a moment.',
     email_address_not_authorized: "The server can't send emails to that address yet.",
     manual_linking_disabled: 'Sign-up is not enabled on the server.',
@@ -53,7 +57,7 @@ const en: Translation = {
     signOutBody: 'The places saved on this phone will be deleted. Your alerts stay in your account.',
     cancel: 'Cancel', delete: 'Delete',
   },
-  tabs: { home: 'Home', alerts: 'Alerts', share: 'Share', sites: 'My places', news: 'News' },
+  tabs: { home: 'Home', alerts: 'Alerts', share: 'Share', sites: 'Places', news: 'News' },
   home: {
     radius: '{{radius}} radius', notNow: 'Not now', enableLocation: 'Enable location',
     locationBanner: "Turn on your location to see what's happening around the corner. Meanwhile we're showing Palermo.",

@@ -4,9 +4,9 @@ import { Tabs } from 'expo-router/js-tabs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { BottomNavigation, Icon } from 'react-native-paper';
 
 import { CoffeeButton } from '@/components/coffee-button';
+import { TabBar } from '@/components/tab-bar';
 
 const TAB_ICONS: Record<string, [focused: string, unfocused: string]> = {
   index: ['home', 'home-outline'],
@@ -27,40 +27,31 @@ export default function TabLayout() {
     <View style={{ flex: 1 }}>
     <Tabs
       screenOptions={{ headerShown: false }}
-      tabBar={({ navigation, state, descriptors, insets }) => (
-        <View onLayout={(e) => setBarHeight(e.nativeEvent.layout.height)}>
-        <BottomNavigation.Bar
-          navigationState={state}
-          safeAreaInsets={insets}
-          onTabPress={({ route, preventDefault }) => {
+      tabBar={({ navigation, state, insets }) => (
+        <TabBar
+          tabs={state.routes.map((route) => ({
+            key: route.key,
+            name: route.name,
+            label: t(`tabs.${TAB_KEYS[route.name] ?? 'home'}`),
+            icons: TAB_ICONS[route.name] ?? ['circle', 'circle-outline'],
+          }))}
+          activeIndex={state.index}
+          highlight="nueva"
+          bottomInset={insets.bottom}
+          onHeight={setBarHeight}
+          onPress={(tab) => {
             // "Compartir" no es una pantalla de las pestañas: abre el editor como modal.
-            if (route.name === 'nueva') {
-              preventDefault();
+            if (tab.name === 'nueva') {
               router.push('/compartir');
               return;
             }
-            const event = navigation.emit({
-              type: 'tabPress',
-              target: route.key,
-              canPreventDefault: true,
-            });
-            if (event.defaultPrevented) {
-              preventDefault();
-            } else {
-              navigation.dispatch({
-                ...CommonActions.navigate(route.name, route.params),
-                target: state.key,
-              });
+            const event = navigation.emit({ type: 'tabPress', target: tab.key, canPreventDefault: true });
+            if (!event.defaultPrevented) {
+              const route = state.routes.find((r) => r.key === tab.key);
+              navigation.dispatch({ ...CommonActions.navigate(tab.name, route?.params), target: state.key });
             }
           }}
-          renderIcon={({ route, focused, color }) => {
-            const [on, off] = TAB_ICONS[route.name] ?? ['circle', 'circle-outline'];
-            return <Icon source={focused ? on : off} size={24} color={color} />;
-          }}
-          getLabelText={({ route }) => t(`tabs.${TAB_KEYS[route.name] ?? 'home'}`)}
-          getBadge={({ route }) => descriptors[route.key].options.tabBarBadge}
         />
-        </View>
       )}
     >
       <Tabs.Screen name="index" options={{ title: t('tabs.home') }} />

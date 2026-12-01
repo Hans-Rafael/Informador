@@ -1,6 +1,6 @@
 // Español neutro (sin voseo). Es el idioma base: los demás deben tener las mismas claves.
 const es = {
-  common: { language: 'Idioma' },
+  common: { back: 'Atrás', language: 'Idioma' },
   sites: {
     title: 'Mis sitios',
     intro: 'Guarda los lugares que te importan y entérate de lo que pasa cerca de ellos.',
@@ -18,10 +18,14 @@ const es = {
     localTitle: 'Modo local', localMessage: 'Las cuentas necesitan conexión con el servidor.',
     haveTitle: 'Ya tienes tu cuenta', seeProfile: 'Ver mi perfil',
     signUp: 'Crear cuenta', signIn: 'Ingresar',
-    introSignUp: 'Es gratis y sin contraseña: te enviamos un código por email. Lo que ya publicaste sigue siendo tuyo.',
-    introSignIn: 'Te enviamos un código a tu email. Lo que publicaste sin cuenta en este teléfono no se pasa a ella.',
+    introSignUp: 'Es gratis y sin contraseña: te enviamos un código por email. Lo que ya publicaste sigue siendo tuyo. Si no ves el correo, recuerda revisar la carpeta de spam o correo no deseado.',
+    introSignIn: 'Te enviamos un código a tu email. Lo que publicaste sin cuenta en este teléfono no se pasa a ella. Si no ves el correo, recuerda revisar la carpeta de spam o correo no deseado.',
     email: 'Email', code: 'Código del email',
     sentTo: 'Enviamos el código a {{email}}. Puede tardar unos minutos. Si no lo ves, revisa la carpeta de spam o correo no deseado.',
+    latestOnly: "Usa siempre el código más reciente: si pides otro, el anterior deja de servir.",
+    resendIn: "Reenviar código ({{seconds}} s)",
+    haveCode: "Ya tengo un código",
+    wrongTab: "Estás en «{{current}}». Usa «Crear cuenta» solo con un email nuevo; si ese email ya tiene cuenta, cambia a «Ingresar» y pide el código desde ahí.",
     confirm: 'Confirmar', resend: 'Reenviar código', changeEmail: 'Cambiar email', sendCode: 'Enviarme el código',
   },
   authErrors: {
@@ -30,7 +34,7 @@ const es = {
     validation_failed: 'Revisa los datos ingresados.',
     otp_disabled: 'No hay ninguna cuenta con ese email.',
     otp_expired: 'El código es incorrecto o venció. Puedes pedir uno nuevo.',
-    over_email_send_rate_limit: 'Se enviaron demasiados correos. Espera un rato e intenta de nuevo.',
+    over_email_send_rate_limit: "Se enviaron demasiados correos. Espera un rato o usa el último código que recibiste con «Ya tengo un código».",
     over_request_rate_limit: 'Demasiados intentos. Espera un momento.',
     email_address_not_authorized: 'El servidor no puede enviar correos a esa dirección todavía.',
     manual_linking_disabled: 'El registro no está habilitado en el servidor.',

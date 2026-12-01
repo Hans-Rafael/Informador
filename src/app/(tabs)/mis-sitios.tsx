@@ -2,8 +2,9 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Appbar, Card, FAB, IconButton, List, Text, useTheme } from 'react-native-paper';
+import { Card, FAB, IconButton, List, Text, useTheme } from 'react-native-paper';
 
+import { AppHeader } from '@/components/app-header';
 import { AlertCard } from '@/components/alert-card';
 import { EmptyState } from '@/components/empty-state';
 import { SITE_TYPES } from '@/lib/categories';
@@ -58,9 +59,7 @@ export default function MisSitiosScreen() {
 
   return (
     <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
-      <Appbar.Header elevated>
-        <Appbar.Content title={t('sites.title')} />
-      </Appbar.Header>
+      <AppHeader title={t('sites.title')} />
 
       <ScrollView contentContainerStyle={styles.content}>
         <Text variant="bodyMedium" style={[styles.intro, { color: theme.colors.onSurfaceVariant }]}>

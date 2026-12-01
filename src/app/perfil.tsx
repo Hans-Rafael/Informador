@@ -1,4 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
+import { AppHeader } from '@/components/app-header';
 import { LanguagePicker } from '@/components/language-picker';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
@@ -6,7 +7,6 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import {
   ActivityIndicator,
-  Appbar,
   Avatar,
   Button,
   Dialog,
@@ -125,10 +125,7 @@ export default function PerfilScreen() {
   };
 
   const header = (
-    <Appbar.Header elevated>
-      <Appbar.BackAction onPress={close} />
-      <Appbar.Content title={t('profile.title')} />
-    </Appbar.Header>
+    <AppHeader title={t('profile.title')} onBack={close} backLabel={t('common.back')} />
   );
 
   if (!isRegistered) {

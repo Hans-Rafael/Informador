@@ -13,7 +13,7 @@ export function EmptyState({ icon, title, message, action }: Props) {
   return (
     <View style={styles.container}>
       <Icon source={icon} size={48} color={theme.colors.outline} />
-      <Text variant="titleMedium">{title}</Text>
+      <Text variant="titleMedium" style={styles.title}>{title}</Text>
       <Text variant="bodyMedium" style={[styles.message, { color: theme.colors.onSurfaceVariant }]}>
         {message}
       </Text>
@@ -27,6 +27,7 @@ export function EmptyState({ icon, title, message, action }: Props) {
 }
 
 const styles = StyleSheet.create({
+  title: { textAlign: 'center' },
   container: { alignItems: 'center', padding: 32, gap: 8 },
   message: { textAlign: 'center' },
   action: { marginTop: 8 },

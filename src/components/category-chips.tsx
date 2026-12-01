@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import { Chip, useTheme } from 'react-native-paper';
+import { useTheme } from 'react-native-paper';
+
+import { BevelButton } from '@/components/bevel-button';
 
 import { CATEGORIES, categoryLabel } from '@/lib/categories';
 import type { CategoryId } from '@/lib/types';
@@ -43,15 +45,14 @@ export function CategoryChips({ selected, onToggle }: Props) {
         scrollEventThrottle={16}
       >
         {CATEGORIES.map((c) => (
-          <Chip
+          <BevelButton
             key={c.id}
             icon={c.icon}
-            selected={selected.includes(c.id)}
-            showSelectedOverlay
+            label={categoryLabel(c.id)}
+            active={selected.includes(c.id)}
+            accessibilityLabel={categoryLabel(c.id)}
             onPress={() => onToggle(c.id)}
-          >
-            {categoryLabel(c.id)}
-          </Chip>
+          />
         ))}
       </ScrollView>
 
@@ -80,7 +81,7 @@ export function CategoryChips({ selected, onToggle }: Props) {
 
 const styles = StyleSheet.create({
   scroll: { flexGrow: 0, flexShrink: 0 },
-  chips: { gap: 8, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 },
+  chips: { gap: 4, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 8 },
   dots: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingBottom: 8 },
   dot: { width: 8, height: 8, borderRadius: 4 },
 });

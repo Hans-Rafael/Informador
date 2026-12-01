@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Share, StyleSheet, View } from 'react-native';
 import {
-  Appbar,
   Avatar,
   Button,
   Card,
@@ -20,6 +19,8 @@ import {
   useTheme,
 } from 'react-native-paper';
 
+import { AppHeader } from '@/components/app-header';
+import { BevelButton } from '@/components/bevel-button';
 import { AlertMap } from '@/components/alert-map';
 import { EmptyState } from '@/components/empty-state';
 import { StatusBadge } from '@/components/status-badge';
@@ -46,10 +47,7 @@ export default function AlertaScreen() {
   if (!alert || alert.reports >= HIDDEN_REPORTS_THRESHOLD) {
     return (
       <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
-        <Appbar.Header>
-          <Appbar.BackAction onPress={back} />
-          <Appbar.Content title={t('detail.alert')} />
-        </Appbar.Header>
+        <AppHeader title={t('detail.alert')} onBack={back} backLabel={t('common.back')} />
         <EmptyState
           icon="eye-off-outline"
           title={t('detail.unavailableTitle')}
@@ -70,13 +68,11 @@ export default function AlertaScreen() {
 
   return (
     <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
-      <Appbar.Header elevated>
-        <Appbar.BackAction onPress={back} />
-        <Appbar.Content title={categoryLabel(alert.category)} />
+      <AppHeader title={categoryLabel(alert.category)} onBack={back} backLabel={t('common.back')}>
         <Menu
           visible={menuOpen}
           onDismiss={() => setMenuOpen(false)}
-          anchor={<Appbar.Action icon="dots-vertical" onPress={() => setMenuOpen(true)} accessibilityLabel={t('detail.more')} />}
+          anchor={<BevelButton icon="dots-vertical" onPress={() => setMenuOpen(true)} accessibilityLabel={t('detail.more')} />}
         >
           <Menu.Item
             leadingIcon="share-variant"
@@ -96,7 +92,7 @@ export default function AlertaScreen() {
             }}
           />
         </Menu>
-      </Appbar.Header>
+      </AppHeader>
 
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.map}>

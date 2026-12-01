@@ -2,9 +2,10 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
-import { Appbar, Button, SegmentedButtons, Text, TextInput, useTheme } from 'react-native-paper';
+import { Button, SegmentedButtons, Text, TextInput, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AppHeader } from '@/components/app-header';
 import { AlertMap } from '@/components/alert-map';
 import { SITE_TYPES } from '@/lib/categories';
 import { useStore } from '@/lib/store';
@@ -32,10 +33,7 @@ export default function SitioNuevoScreen() {
       style={[styles.flex, { backgroundColor: theme.colors.background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <Appbar.Header>
-        <Appbar.Action icon="close" onPress={() => router.back()} accessibilityLabel={t('newSite.close')} />
-        <Appbar.Content title={t('newSite.title')} />
-      </Appbar.Header>
+      <AppHeader title={t('newSite.title')} onBack={() => router.back()} backIcon="close" backLabel={t('newSite.close')} />
 
       <View style={styles.map}>
         <AlertMap center={location} radius={300} picked={coords} onPick={setCoords} />

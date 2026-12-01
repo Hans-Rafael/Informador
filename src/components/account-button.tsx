@@ -1,7 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet } from 'react-native';
-import { Appbar, Avatar, useTheme } from 'react-native-paper';
+import { Avatar, useTheme } from 'react-native-paper';
+
+import { BevelButton } from '@/components/bevel-button';
 
 import { useAuth } from '@/lib/auth';
 import { avatarUrl } from '@/lib/remote';
@@ -15,13 +17,13 @@ export function AccountButton() {
 
   if (!isRegistered) {
     return (
-      <Appbar.Action icon="account-circle-outline" onPress={() => router.push('/cuenta')} accessibilityLabel={t('home.myAccount')} />
+      <BevelButton icon="account-circle-outline" onPress={() => router.push('/cuenta')} accessibilityLabel={t('home.myAccount')} />
     );
   }
 
   const open = () => router.push('/perfil');
   if (!profile?.avatarPath) {
-    return <Appbar.Action icon="account-circle" color={theme.colors.primary} onPress={open} accessibilityLabel={t('home.myProfile')} />;
+    return <BevelButton icon="account-circle" active onPress={open} accessibilityLabel={t('home.myProfile')} />;
   }
 
   return (

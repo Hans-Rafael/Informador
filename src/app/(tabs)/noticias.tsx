@@ -1,9 +1,11 @@
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, StyleSheet, View } from 'react-native';
-import { ActivityIndicator, Appbar, Card, Text, useTheme } from 'react-native-paper';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Appbar, Text, useTheme } from 'react-native-paper';
 
+import { AppHeader } from '@/components/app-header';
+import { BevelButton } from '@/components/bevel-button';
 import { EmptyState } from '@/components/empty-state';
 import { timeAgo } from '@/lib/geo';
 import { fetchLocalNews, placeFor, type NewsItem, type Place } from '@/lib/news';
@@ -58,10 +60,9 @@ export default function NoticiasScreen() {
 
   return (
     <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
-      <Appbar.Header elevated>
-        <Appbar.Content title={place ? t('news.titleCity', { city: place.city }) : t('news.title')} />
-        <Appbar.Action icon="refresh" onPress={load} disabled={loading} accessibilityLabel={t('news.refresh')} />
-      </Appbar.Header>
+      <AppHeader title={place ? t('news.titleCity', { city: place.city }) : t('news.title')}>
+        <BevelButton icon="refresh" onPress={load} accessibilityLabel={t('news.refresh')} />
+      </AppHeader>
 
       {loading && news.length === 0 ? (
         <ActivityIndicator style={styles.loading} />
@@ -80,15 +81,24 @@ export default function NoticiasScreen() {
               </Text>
             ) : null
           }
-          renderItem={({ item }) => (
-            <Card mode="contained" onPress={() => WebBrowser.openBrowserAsync(item.url)}>
-              <Card.Content style={styles.card}>
-                <Text variant="labelMedium" style={{ color: theme.colors.primary }}>
-                  {item.source} · {timeAgo(item.publishedAt)}
+          renderItem={({ item, index }) => (
+            <Pressable
+              onPress={() => WebBrowser.openBrowserAsync(item.url)}
+              android_ripple={{ color: theme.colors.surfaceVariant }}
+              style={[styles.item, { borderBottomColor: theme.colors.outlineVariant }]}
+              accessibilityRole="link"
+            >
+              <Text variant="labelMedium" style={[styles.source, { color: theme.colors.primary }]}>
+                {item.source.toUpperCase()}
+                <Text variant="labelMedium" style={{ color: theme.colors.onSurfaceVariant, fontWeight: '500' }}>
+                  {'  ·  '}
+                  {timeAgo(item.publishedAt)}
                 </Text>
-                <Text variant="titleMedium">{item.title}</Text>
-              </Card.Content>
-            </Card>
+              </Text>
+              <Text variant={index === 0 ? 'headlineSmall' : 'titleMedium'} style={styles.headline}>
+                {item.title}
+              </Text>
+            </Pressable>
           )}
         />
       )}
@@ -99,7 +109,9 @@ export default function NoticiasScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   loading: { marginTop: 48 },
-  list: { padding: 16, gap: 12, flexGrow: 1 },
-  card: { gap: 4 },
+  list: { paddingBottom: 24, flexGrow: 1 },
+  item: { paddingHorizontal: 16, paddingVertical: 16, gap: 6, borderBottomWidth: StyleSheet.hairlineWidth },
+  source: { fontWeight: '700', letterSpacing: 0.6 },
+  headline: { fontWeight: '800', lineHeight: 26 },
   footer: { textAlign: 'center', marginTop: 8 },
 });
