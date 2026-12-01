@@ -14,7 +14,7 @@ El proyecto nace de un estudio de UX completo (investigación, benchmarking, pro
 
 Puedes probar InfoBarrio sin compilar nada instalando el APK de pruebas:
 
-**[⬇️ Descargar InfoBarrio.apk](https://github.com/Hans-Rafael/Informador/releases/latest)** (Android 7.0 o superior, unos 100 MB)
+**[⬇️ Descargar InfoBarrio.apk](https://github.com/Hans-Rafael/Informador/releases/latest)** (Android 7.0 o superior, unos 103 MB; incluye español, inglés y portugués)
 
 1. Abre el enlace desde tu teléfono y descarga `InfoBarrio.apk` desde la sección *Assets*.
 2. Abre el archivo descargado. Si Android lo solicita, permite la instalación desde ese origen (navegador o gestor de archivos).
@@ -41,7 +41,7 @@ Puedes probar InfoBarrio sin compilar nada instalando el APK de pruebas:
 | Alertas compartidas entre usuarios (Supabase, en tiempo real) | ✅ |
 | Pantalla de bienvenida y aviso de sin conexión en el mapa | ✅ |
 | Notificaciones push por radio | ✅ (requiere Firebase, ver `supabase/README.md`) |
-| Valoración (reputación) del informante | ⏳ pendiente en el servidor |
+| Reputación del informante por alias único (nivel «confiable» y «referente» según validaciones de cuentas registradas) | ✅ |
 | Cuenta con email (código, sin contraseña), perfil con alias y foto, y eliminar la cuenta | ✅ |
 
 Sin configurar nada, la app funciona en **modo local**: los datos se guardan solo en el teléfono y hay alertas de ejemplo. Con las claves de Supabase puestas pasa sola a **modo servidor**.
@@ -199,12 +199,12 @@ Así una noticia confirmada por varios vecinos no cae por unos pocos reportes, y
 
 ## Caducidad de las alertas
 
-Una noticia hiperlocal envejece rápido, así que en el servidor las alertas caducan por categoría (`supabase/retention.sql`): seguridad y tránsito **2 días**, promos **3**, cultura y eventos **7**, y el resto **3**. Al borrarse una alerta se borra también su foto. La app deja de mostrar las caducadas al instante y en modo local las borra al abrirse.
+Una noticia hiperlocal envejece rápido, así que en el servidor las alertas caducan por categoría. El script `supabase/retention.sql` está listo, pero hay que ejecutarlo en tu proyecto para activarlo: seguridad y tránsito **2 días**, promos **3**, cultura y eventos **7**, y el resto **3**. Al borrarse una alerta se borra también su foto. La app deja de mostrar las caducadas al instante y en modo local las borra al abrirse.
 
 ## Hoja de ruta
 
 - [ ] Elegir qué categorías avisan
-- [ ] Valoración del informante calculada en el servidor
+- [x] Valoración del informante calculada en el servidor (vista `author_reputation`)
 - [ ] Registro de usuario y perfiles con métricas de contribución
 - [ ] Modo sin conexión: mosaicos del mapa en caché y alertas guardadas
 - [ ] Compartir ubicación y botón de emergencia
