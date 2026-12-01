@@ -35,7 +35,7 @@ export function AppHeader({ title, titleNode, onBack, backIcon = 'arrow-left', b
         {onBack && <BevelButton icon={backIcon} onPress={onBack} accessibilityLabel={backLabel} />}
         <View style={styles.title}>
           {titleNode ?? (
-            <Text variant="headlineSmall" numberOfLines={1} style={[styles.titleText, { color: theme.colors.onSurface }]}>
+            <Text variant="titleLarge" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[styles.titleText, { color: theme.colors.onSurface }]}>
               {title}
             </Text>
           )}
@@ -57,5 +57,5 @@ const styles = StyleSheet.create({
   },
   row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8 },
   title: { flex: 1, minWidth: 0, paddingHorizontal: 8 },
-  titleText: { fontWeight: '800' },
+  titleText: { fontWeight: '800', fontSize: 18, lineHeight: 24 },
 });
