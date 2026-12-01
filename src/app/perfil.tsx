@@ -19,9 +19,11 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AlertCard } from '@/components/alert-card';
+import { CoffeeLinkButton } from '@/components/coffee-link-button';
 import { EmptyState } from '@/components/empty-state';
 import { useAuth } from '@/lib/auth';
 import { SITE_TYPES } from '@/lib/categories';
+import { COFFEE_LINKS, openCoffeeLink } from '@/lib/coffee';
 import { distanceMeters } from '@/lib/geo';
 import { avatarUrl, saveAlias, saveAvatar } from '@/lib/remote';
 import { useStore } from '@/lib/store';
@@ -229,6 +231,20 @@ export default function PerfilScreen() {
           onPress={() => router.dismissTo('/mis-sitios')}
         />
 
+        <List.Subheader>Invitame un café (opcional)</List.Subheader>
+        <View style={styles.coffee}>
+          {COFFEE_LINKS.map((link) => (
+            <CoffeeLinkButton
+              key={link.id}
+              label={link.label}
+              icon={link.icon}
+              colors={link.colors}
+              textColor={link.textColor}
+              onPress={() => openCoffeeLink(link.url)}
+            />
+          ))}
+        </View>
+
         <Divider style={styles.divider} />
         <View style={styles.form}>
           <Button
@@ -285,4 +301,5 @@ const styles = StyleSheet.create({
   form: { paddingHorizontal: 16, paddingVertical: 8, gap: 8 },
   none: { paddingHorizontal: 16, paddingBottom: 8 },
   divider: { marginVertical: 8 },
+  coffee: { paddingHorizontal: 16, paddingVertical: 4, gap: 14 },
 });

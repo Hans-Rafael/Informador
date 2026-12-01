@@ -1,7 +1,11 @@
 import { useRouter } from 'expo-router';
 import { CommonActions } from 'expo-router/react-navigation';
 import { Tabs } from 'expo-router/js-tabs';
+import { useState } from 'react';
+import { View } from 'react-native';
 import { BottomNavigation, Icon } from 'react-native-paper';
+
+import { CoffeeButton } from '@/components/coffee-button';
 
 const TAB_ICONS: Record<string, [focused: string, unfocused: string]> = {
   index: ['home', 'home-outline'],
@@ -13,10 +17,14 @@ const TAB_ICONS: Record<string, [focused: string, unfocused: string]> = {
 
 export default function TabLayout() {
   const router = useRouter();
+  // Alto real de la barra inferior, para que el botón de café flote justo encima.
+  const [barHeight, setBarHeight] = useState(80);
   return (
+    <View style={{ flex: 1 }}>
     <Tabs
       screenOptions={{ headerShown: false }}
       tabBar={({ navigation, state, descriptors, insets }) => (
+        <View onLayout={(e) => setBarHeight(e.nativeEvent.layout.height)}>
         <BottomNavigation.Bar
           navigationState={state}
           safeAreaInsets={insets}
@@ -48,6 +56,7 @@ export default function TabLayout() {
           getLabelText={({ route }) => descriptors[route.key].options.title ?? route.name}
           getBadge={({ route }) => descriptors[route.key].options.tabBarBadge}
         />
+        </View>
       )}
     >
       <Tabs.Screen name="index" options={{ title: 'Inicio' }} />
@@ -56,5 +65,7 @@ export default function TabLayout() {
       <Tabs.Screen name="mis-sitios" options={{ title: 'Mis sitios' }} />
       <Tabs.Screen name="noticias" options={{ title: 'Noticias' }} />
     </Tabs>
+    <CoffeeButton bottomOffset={barHeight} />
+    </View>
   );
 }
