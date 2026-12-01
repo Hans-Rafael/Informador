@@ -1,7 +1,7 @@
 import { isAuthError, type User } from '@supabase/supabase-js';
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 
-import { disablePushRegistration, ensureUser, restorePushRegistration } from './remote';
+import { disablePushRegistration, ensureUser, fetchProfile, restorePushRegistration, type Profile } from './remote';
 import { supabase } from './supabase';
 
 /** 'registro' convierte la sesión anónima en cuenta; 'ingreso' entra a una cuenta que ya existe. */
@@ -12,6 +12,11 @@ type Auth = {
   user: User | null;
   isAnonymous: boolean;
   isRegistered: boolean;
+  /** Alias y foto de la cuenta; null mientras carga (o si no hay cuenta registrada). */
+  profile: Profile | null;
+  setProfile: (profile: Profile) => void;
+  /** Vuelve a bajar el perfil. Lanza el error si falla. */
+  reloadProfile: () => Promise<void>;
   /**
    * Envía el código al email. Devuelve 'verificado' si el servidor no pide confirmarlo.
    * Lanza el error de Supabase: mostrarlo con authErrorMessage.
@@ -92,6 +97,7 @@ export function authErrorMessage(error: unknown): string {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
 
   useEffect(() => {
     if (!supabase) return;
@@ -101,7 +107,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const isAnonymous = user?.is_anonymous === true;
-  const auth: Auth = { user, isAnonymous, isRegistered: user !== null && !isAnonymous, sendCode, confirmCode };
+  const isRegistered = user !== null && !isAnonymous;
+  const registeredId = isRegistered ? user.id : null;
+  const currentId = useRef(registeredId);
+  currentId.current = registeredId;
+
+  const reloadProfile = useCallback(async () => {
+    if (!registeredId) return;
+    const loaded = await fetchProfile(registeredId);
+    // Si mientras tanto se cambió de cuenta, esta respuesta ya no corresponde.
+    if (currentId.current === registeredId) setProfile(loaded);
+  }, [registeredId]);
+
+  useEffect(() => {
+    setProfile(null);
+    reloadProfile().catch(() => {});
+  }, [reloadProfile]);
+
+  const auth: Auth = { user, isAnonymous, isRegistered, profile, setProfile, reloadProfile, sendCode, confirmCode };
 
   return <AuthContext.Provider value={auth}>{children}</AuthContext.Provider>;
 }

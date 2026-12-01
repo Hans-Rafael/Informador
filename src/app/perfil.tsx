@@ -23,7 +23,7 @@ import { EmptyState } from '@/components/empty-state';
 import { useAuth } from '@/lib/auth';
 import { SITE_TYPES } from '@/lib/categories';
 import { distanceMeters } from '@/lib/geo';
-import { avatarUrl, fetchProfile, saveAlias, saveAvatar, type Profile } from '@/lib/remote';
+import { avatarUrl, saveAlias, saveAvatar } from '@/lib/remote';
 import { useStore } from '@/lib/store';
 
 const ALIAS_MAX = 40;
@@ -32,11 +32,10 @@ export default function PerfilScreen() {
   const theme = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { user, isRegistered } = useAuth();
+  const { user, isRegistered, profile, setProfile, reloadProfile } = useAuth();
   const { location, sites, myAlerts, loadMyAlerts, signOut, deleteAccount } = useStore();
   const userId = isRegistered ? user?.id : undefined;
 
-  const [profile, setProfile] = useState<Profile | null>(null);
   const [alias, setAlias] = useState('');
   const [loadFailed, setLoadFailed] = useState(false);
   const [busy, setBusy] = useState<'alias' | 'avatar' | 'salir' | 'eliminar' | null>(null);
@@ -49,19 +48,22 @@ export default function PerfilScreen() {
     if (!userId) return;
     setLoadFailed(false);
     try {
-      const [loaded] = await Promise.all([fetchProfile(userId), loadMyAlerts()]);
-      setProfile(loaded);
-      setAlias(loaded.alias);
+      await Promise.all([reloadProfile(), loadMyAlerts()]);
     } catch {
       setLoadFailed(true);
     }
     // loadMyAlerts cambia en cada render del store: solo se recarga al cambiar de usuario.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId]);
+  }, [userId, reloadProfile]);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  // El campo de texto toma el alias guardado cuando llega o cambia.
+  useEffect(() => {
+    if (profile) setAlias(profile.alias);
+  }, [profile?.alias]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function run(kind: NonNullable<typeof busy>, failure: string, action: () => Promise<void>) {
     setBusy(kind);
@@ -79,7 +81,6 @@ export default function PerfilScreen() {
       if (!userId || !profile) return;
       await saveAlias(userId, alias);
       setProfile({ ...profile, alias: alias.trim() });
-      setAlias(alias.trim());
       setMessage('Alias guardado. Se usa en las alertas que publiques desde ahora.');
     });
 
