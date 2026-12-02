@@ -19,8 +19,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppHeader } from '@/components/app-header';
 import { BevelButton } from '@/components/bevel-button';
 import { AlertMap } from '@/components/alert-map';
+import { TermsDialog } from '@/components/terms-dialog';
 import { CATEGORIES, categoryLabel } from '@/lib/categories';
 import { useStore } from '@/lib/store';
+import { acceptTerms, hasAcceptedTerms } from '@/lib/terms';
 import type { CategoryId, Coords } from '@/lib/types';
 
 const TITLE_MAX = 60;
@@ -42,6 +44,7 @@ export default function CompartirScreen() {
   const [message, setMessage] = useState('');
   const [picking, setPicking] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [showTerms, setShowTerms] = useState(false);
   const [draft, setDraft] = useState<Coords | null>(null);
 
   const errors = {
@@ -69,6 +72,11 @@ export default function CompartirScreen() {
   async function publish() {
     setSubmitted(true);
     if (!valid || !category || publishing) return;
+    // Las normas se aceptan una vez, antes de la primera publicación.
+    if (!(await hasAcceptedTerms())) {
+      setShowTerms(true);
+      return;
+    }
     setPublishing(true);
     let alert;
     try {
@@ -213,6 +221,16 @@ export default function CompartirScreen() {
           {t('share.publish')}
         </Button>
       </ScrollView>
+
+      <TermsDialog
+        visible={showTerms}
+        onCancel={() => setShowTerms(false)}
+        onAccept={async () => {
+          await acceptTerms();
+          setShowTerms(false);
+          publish();
+        }}
+      />
 
       <Modal visible={picking} animationType="slide" onRequestClose={() => setPicking(false)}>
         <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
