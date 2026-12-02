@@ -14,7 +14,7 @@ El proyecto nace de un estudio de UX completo (investigación, benchmarking, pro
 
 Puedes probar InfoBarrio sin compilar nada instalando el APK de pruebas:
 
-**[⬇️ Descargar InfoBarrio.apk](https://github.com/Hans-Rafael/Informador/releases/latest)** (Android 7.0 o superior, unos 103 MB; incluye español, inglés y portugués; el hindi llega en la próxima versión)
+**[⬇️ Descargar InfoBarrio.apk](https://github.com/Hans-Rafael/Informador/releases/latest)** (Android 7.0 o superior, unos 103 MB; incluye español, inglés, portugués y hindi)
 
 1. Abre el enlace desde tu teléfono y descarga `InfoBarrio.apk` desde la sección *Assets*.
 2. Abre el archivo descargado. Si Android lo solicita, permite la instalación desde ese origen (navegador o gestor de archivos).
