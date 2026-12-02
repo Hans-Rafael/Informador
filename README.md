@@ -1,3 +1,5 @@
+**🇪🇸 Español** · [🇬🇧 English](README.en.md)
+
 # InfoBarrio
 
 > **Tu ciudad, tu noticia.** Las noticias a tu alrededor: contribuí o recibilas.
