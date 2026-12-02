@@ -19,7 +19,11 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.hansgarcia.infobarrio"
+      "package": "com.hansgarcia.infobarrio",
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "web": {
       "output": "static",
@@ -45,7 +49,8 @@
         "expo-image-picker",
         {
           "photosPermission": "InfoBarrio necesita acceso a tus fotos para adjuntarlas a tus noticias.",
-          "cameraPermission": "InfoBarrio necesita la cámara para que saques fotos de lo que está pasando."
+          "cameraPermission": "InfoBarrio necesita la cámara para que saques fotos de lo que está pasando.",
+          "microphonePermission": false
         }
       ],
       [
