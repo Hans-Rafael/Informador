@@ -1,4 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
+import * as WebBrowser from 'expo-web-browser';
 import { AppHeader } from '@/components/app-header';
 import { LanguagePicker } from '@/components/language-picker';
 import { useRouter } from 'expo-router';
@@ -29,6 +30,7 @@ import { COFFEE_LINKS, openCoffeeLink } from '@/lib/coffee';
 import { distanceMeters } from '@/lib/geo';
 import { avatarUrl, saveAlias, saveAvatar } from '@/lib/remote';
 import { useStore } from '@/lib/store';
+import { DELETE_ACCOUNT_URL, PRIVACY_URL } from '@/lib/terms';
 
 const ALIAS_MAX = 40;
 
@@ -232,6 +234,18 @@ export default function PerfilScreen() {
           onPress={() => router.dismissTo('/mis-sitios')}
         />
         <LanguagePicker />
+        <List.Item
+          title={t('profile.privacyLink')}
+          left={(props) => <List.Icon {...props} icon="shield-lock-outline" />}
+          right={(props) => <List.Icon {...props} icon="open-in-new" />}
+          onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL)}
+        />
+        <List.Item
+          title={t('profile.deleteWeb')}
+          left={(props) => <List.Icon {...props} icon="account-remove-outline" />}
+          right={(props) => <List.Icon {...props} icon="open-in-new" />}
+          onPress={() => WebBrowser.openBrowserAsync(DELETE_ACCOUNT_URL)}
+        />
 
         <List.Subheader>{t('profile.invite')}</List.Subheader>
         <View style={styles.coffee}>

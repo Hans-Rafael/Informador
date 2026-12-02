@@ -48,7 +48,7 @@ const pt: Translation = {
     alias: 'Apelido', aliasHint: 'É público: aparece como autor dos seus novos alertas.', saveAlias: 'Salvar apelido',
     myAlerts: 'Meus alertas ({{count}})', noAlerts: 'Você ainda não publicou alertas.',
     mySites: 'Meus locais ({{count}})', manageSites: 'Gerenciar locais', sitesLocal: 'Ficam salvos apenas neste celular.',
-    invite: 'Me pague um café (opcional)', signOut: 'Sair', deleteAccount: 'Excluir conta',
+    invite: 'Me pague um café (opcional)', signOut: 'Sair', privacyLink: "Política de privacidade", deleteWeb: "Excluir minha conta pela web", deleteAccount: 'Excluir conta',
     aliasTaken: 'Esse apelido já está em uso. Escolha outro.',
     errAlias: 'Não foi possível salvar o apelido. Verifique sua conexão.', aliasSaved: 'Apelido salvo. Ele é usado nos alertas que você publicar a partir de agora.',
     errAvatar: 'Não foi possível alterar a foto. Verifique sua conexão.', photoPermission: 'Precisamos de permissão para acessar suas fotos.',

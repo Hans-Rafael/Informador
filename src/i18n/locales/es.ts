@@ -47,7 +47,7 @@ const es = {
     alias: 'Alias', aliasHint: 'Es público: aparece como autor de tus alertas nuevas.', saveAlias: 'Guardar alias',
     myAlerts: 'Mis alertas ({{count}})', noAlerts: 'Todavía no publicaste alertas.',
     mySites: 'Mis sitios ({{count}})', manageSites: 'Administrar sitios', sitesLocal: 'Se guardan solo en este teléfono.',
-    invite: 'Invítame un café (opcional)', signOut: 'Cerrar sesión', deleteAccount: 'Eliminar cuenta',
+    invite: 'Invítame un café (opcional)', signOut: 'Cerrar sesión', privacyLink: "Política de privacidad", deleteWeb: "Eliminar mi cuenta desde la web", deleteAccount: 'Eliminar cuenta',
     aliasTaken: 'Ese alias ya está en uso. Elige otro.',
     errAlias: 'No pudimos guardar el alias. Revisa tu conexión.', aliasSaved: 'Alias guardado. Se usa en las alertas que publiques desde ahora.',
     errAvatar: 'No pudimos cambiar la foto. Revisa tu conexión.', photoPermission: 'Necesitamos permiso para acceder a tus fotos.',

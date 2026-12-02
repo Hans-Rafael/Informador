@@ -215,6 +215,12 @@ Hyperlocal news ages fast, so on the server alerts expire by category. A daily `
 - [ ] Share location and emergency button
 - [ ] iPhone version (not available yet)
 
+## Privacy and account
+
+- [Privacy policy](https://hans-rafael.dev/Informador/privacidad.html)
+- [Delete my account](https://hans-rafael.dev/Informador/eliminar-cuenta.html) (also available in the app: *Profile → Delete account*)
+- Contact: apk.infobarrio@yahoo.com
+
 ## Author
 
 **Hans García** · [LinkedIn](https://linkedin.com/in/hans-garcia-developer) · [GitHub](https://github.com/Hans-Rafael)

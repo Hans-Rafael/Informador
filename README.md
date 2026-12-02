@@ -213,6 +213,12 @@ Una noticia hiperlocal envejece rápido, así que en el servidor las alertas cad
 - [ ] Compartir ubicación y botón de emergencia
 - [ ] Versión para iPhone (not Available yet)
 
+## Privacidad y cuenta
+
+- [Política de privacidad](https://hans-rafael.dev/Informador/privacidad.html)
+- [Eliminar mi cuenta](https://hans-rafael.dev/Informador/eliminar-cuenta.html) (también se puede desde la app: *Perfil → Eliminar cuenta*)
+- Contacto: apk.infobarrio@yahoo.com
+
 ## Autor
 
 **Hans García** · [LinkedIn](https://linkedin.com/in/hans-garcia-developer) · [GitHub](https://github.com/Hans-Rafael)
