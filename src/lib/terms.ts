@@ -3,8 +3,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 // Si cambian las normas de forma importante, sube la versión: se volverán a pedir.
 const KEY = 'infobarrio:normas-v1';
 
-/** Páginas públicas (GitHub Pages, carpeta docs/ del repositorio). */
-export const PRIVACY_URL = 'https://hans-rafael.github.io/Informador/privacidad.html';
+/** Páginas públicas (GitHub Pages con el dominio propio de la cuenta; carpeta docs/ del repositorio). */
+export const PRIVACY_URL = 'https://hans-rafael.dev/Informador/privacidad.html';
 
 export async function hasAcceptedTerms(): Promise<boolean> {
   try {
