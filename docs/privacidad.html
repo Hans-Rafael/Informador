@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Política de privacidad · InfoBarrio</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<nav><a href="index.html">← InfoBarrio</a> <a href="#en">English</a> <a href="eliminar-cuenta.html">Eliminar mi cuenta</a></nav>
+<h1>Política de privacidad</h1>
+<p class="muted">Última actualización: 1 de diciembre de 2026 · App: InfoBarrio (<code>com.hansgarcia.infobarrio</code>) · Responsable: Hans García</p>
+
+<p>InfoBarrio es una app para compartir y ver noticias de tu barrio en un mapa. Esta política explica qué datos usa, para qué y qué controlas tú. La app no tiene publicidad, no usa herramientas de análisis ni vende datos.</p>
+
+<h2>Qué datos tratamos</h2>
+<table>
+<tr><th>Dato</th><th>Para qué</th><th>¿Lo ven otros usuarios?</th></tr>
+<tr><td><strong>Ubicación aproximada y precisa</strong> (solo con la app abierta)</td><td>Mostrarte alertas cercanas, centrar el mapa y ubicar lo que publicas. No se usa en segundo plano.</td><td>Solo la ubicación que elijas para una alerta publicada.</td></tr>
+<tr><td><strong>Zona aproximada (~100 m) y radio</strong>, si activas los avisos</td><td>Enviarte una notificación cuando alguien publica cerca. Nunca se guarda tu posición exacta para esto.</td><td>No.</td></tr>
+<tr><td><strong>Token de notificaciones</strong></td><td>Entregar los avisos a tu teléfono.</td><td>No.</td></tr>
+<tr><td><strong>Correo electrónico</strong> (solo si creas una cuenta)</td><td>Enviarte el código de acceso. No se usa contraseña.</td><td>No.</td></tr>
+<tr><td><strong>Alias y foto de perfil</strong> (opcionales, con cuenta)</td><td>Mostrarte como autor de tus alertas.</td><td>Sí, públicos.</td></tr>
+<tr><td><strong>Alertas que publicas</strong>: título, descripción, categoría, foto opcional, ubicación y hora</td><td>Mostrarlas a tus vecinos en el mapa.</td><td>Sí, públicas.</td></tr>
+<tr><td><strong>Validaciones y reportes</strong></td><td>Moderación y reputación del informante.</td><td>Solo contadores; no quién votó.</td></tr>
+<tr><td><strong>Identificador de usuario</strong> (anónimo o de cuenta)</td><td>Asociar lo que publicas a tu sesión.</td><td>No se muestra.</td></tr>
+<tr><td><strong>Fotos y cámara</strong></td><td>Solo si eliges adjuntar una imagen. Se pide permiso en ese momento.</td><td>Solo la foto que publiques.</td></tr>
+</table>
+<p>Tus <strong>sitios guardados</strong> (casa, trabajo, lugares de interés) y tu idioma se guardan <strong>solo en tu teléfono</strong>.</p>
+<p><strong>No publiques datos personales de otras personas.</strong> Las alertas son visibles para cualquier usuario de la app.</p>
+
+<h2>Servicios que intervienen</h2>
+<ul>
+<li><strong>Supabase</strong>: base de datos, cuentas y almacenamiento de fotos.</li>
+<li><strong>Expo y Google Firebase Cloud Messaging</strong>: entrega de notificaciones.</li>
+<li><strong>Brevo</strong>: envío del correo con el código de acceso.</li>
+<li><strong>OpenStreetMap</strong>: mosaicos del mapa. Al verlo, ese servicio recibe tu dirección IP.</li>
+<li><strong>Google Noticias y Bing Noticias</strong>: titulares locales. Se les envía el nombre de tu ciudad, no tu posición exacta.</li>
+</ul>
+
+<h2>Cuánto tiempo guardamos los datos</h2>
+<ul>
+<li>Las alertas se eliminan solas a los <strong>2 a 7 días</strong> según la categoría, junto con su foto.</li>
+<li>Los tokens de notificaciones sin renovar se borran a los <strong>30 días</strong> (90 si siguen activos).</li>
+<li>Tu cuenta y sus datos se conservan hasta que la elimines.</li>
+</ul>
+
+<h2>Tus derechos y cómo eliminar tus datos</h2>
+<p>Puedes ver y cambiar tu alias y tu foto en <em>Perfil</em>, y <strong>eliminar tu cuenta</strong> desde la app (<em>Perfil → Eliminar cuenta</em>) o desde la web: <a href="eliminar-cuenta.html">eliminar-cuenta.html</a>. Al eliminarla se borran tu cuenta, tus alertas, fotos, votos y reportes. También puedes pedir acceso o corrección de tus datos escribiendo al contacto de abajo. Como el responsable está en Argentina, aplica la Ley 25.326 de Protección de Datos Personales; la autoridad de control es la Agencia de Acceso a la Información Pública.</p>
+
+<h2>Menores</h2>
+<p>InfoBarrio no está dirigida a menores de 13 años y no recopilamos a sabiendas datos de ellos.</p>
+
+<h2>Seguridad</h2>
+<p>Las comunicaciones usan conexión cifrada y el acceso a los datos está limitado por reglas de seguridad a nivel de fila. Ningún sistema es infalible.</p>
+
+<h2>Cambios y contacto</h2>
+<p>Si esta política cambia, actualizaremos la fecha de arriba. Contacto: <a href="mailto:apk.infobarrio@yahoo.com">apk.infobarrio@yahoo.com</a>.</p>
+
+<hr>
+<section id="en" lang="en">
+<h1>Privacy policy</h1>
+<p class="muted">Last updated: December 1, 2026 · App: InfoBarrio (<code>com.hansgarcia.infobarrio</code>) · Controller: Hans García</p>
+
+<p>InfoBarrio lets you share and see neighborhood news on a map. This policy explains what data it uses, why, and what you control. The app has no advertising, no analytics tools, and does not sell data.</p>
+
+<h2>What data we process</h2>
+<table>
+<tr><th>Data</th><th>Purpose</th><th>Visible to other users?</th></tr>
+<tr><td><strong>Approximate and precise location</strong> (only while the app is open)</td><td>Show nearby alerts, center the map and place what you post. Never used in the background.</td><td>Only the location you pick for a published alert.</td></tr>
+<tr><td><strong>Approximate area (~100 m) and radius</strong>, if you turn on notices</td><td>Notify you when someone posts nearby. Your exact position is never stored for this.</td><td>No.</td></tr>
+<tr><td><strong>Notification token</strong></td><td>Deliver notices to your phone.</td><td>No.</td></tr>
+<tr><td><strong>Email address</strong> (only if you create an account)</td><td>Send you the sign-in code. No password is used.</td><td>No.</td></tr>
+<tr><td><strong>Alias and profile photo</strong> (optional, with an account)</td><td>Show you as the author of your alerts.</td><td>Yes, public.</td></tr>
+<tr><td><strong>Alerts you post</strong>: title, description, category, optional photo, location and time</td><td>Show them to your neighbors on the map.</td><td>Yes, public.</td></tr>
+<tr><td><strong>Verifications and reports</strong></td><td>Moderation and reporter reputation.</td><td>Only counts; not who voted.</td></tr>
+<tr><td><strong>User identifier</strong> (anonymous or account)</td><td>Tie what you post to your session.</td><td>Not shown.</td></tr>
+<tr><td><strong>Photos and camera</strong></td><td>Only if you choose to attach an image. Permission is requested at that moment.</td><td>Only the photo you post.</td></tr>
+</table>
+<p>Your <strong>saved places</strong> (home, work, places of interest) and your language are stored <strong>only on your phone</strong>.</p>
+<p><strong>Do not post other people's personal data.</strong> Alerts are visible to any user of the app.</p>
+
+<h2>Services involved</h2>
+<ul>
+<li><strong>Supabase</strong>: database, accounts and photo storage.</li>
+<li><strong>Expo and Google Firebase Cloud Messaging</strong>: notification delivery.</li>
+<li><strong>Brevo</strong>: sending the sign-in code email.</li>
+<li><strong>OpenStreetMap</strong>: map tiles. While you view the map, that service receives your IP address.</li>
+<li><strong>Google News and Bing News</strong>: local headlines. They receive your city name, not your exact position.</li>
+</ul>
+
+<h2>How long we keep data</h2>
+<ul>
+<li>Alerts are deleted automatically after <strong>2 to 7 days</strong> depending on the category, together with their photo.</li>
+<li>Notification tokens that are not renewed are deleted after <strong>30 days</strong> (90 if still active).</li>
+<li>Your account and its data are kept until you delete it.</li>
+</ul>
+
+<h2>Your rights and how to delete your data</h2>
+<p>You can view and change your alias and photo under <em>Profile</em>, and <strong>delete your account</strong> from the app (<em>Profile → Delete account</em>) or from the web: <a href="eliminar-cuenta.html#en">delete-account page</a>. Deleting it removes your account, alerts, photos, votes and reports. You can also request access to or correction of your data by writing to the contact below. The controller is based in Argentina, where Personal Data Protection Law 25.326 applies.</p>
+
+<h2>Children</h2>
+<p>InfoBarrio is not directed to children under 13 and we do not knowingly collect their data.</p>
+
+<h2>Security</h2>
+<p>Communications use encrypted connections and access to data is limited by row-level security rules. No system is infallible.</p>
+
+<h2>Changes and contact</h2>
+<p>If this policy changes, we will update the date above. Contact: <a href="mailto:apk.infobarrio@yahoo.com">apk.infobarrio@yahoo.com</a>.</p>
+</section>
+</main></body></html>
